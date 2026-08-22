@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobConnect — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2457E8;
+  --primary-dark:#173BB0;
+  --primary-light:#EAF0FF;
+  --secondary:#18A957;
+  --secondary-light:#E7F8EE;
+  --bg:#F4F6FB;
+  --surface:#FFFFFF;
+  --text:#14182B;
+  --text-muted:#6B7280;
+  --text-faint:#9CA3AF;
+  --border:#E7EAF1;
+  --danger:#E5484D;
+  --danger-light:#FDECEC;
+  --warning:#DB8B12;
+  --warning-light:#FDF2E0;
+  --radius-lg:20px;
+  --radius-md:14px;
+  --radius-sm:10px;
+  --shadow-card:0 1px 3px rgba(20,24,43,0.06), 0 1px 2px rgba(20,24,43,0.04);
+  --shadow-pop:0 12px 32px rgba(20,24,43,0.18);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Be Vietnam Pro', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background:
+    radial-gradient(circle at 15% 10%, #EDF2FF 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, #EAFBF1 0%, transparent 45%),
+    #E9EDF5;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 12px;
+  color:var(--text);
+}
+.stage{display:flex; flex-direction:column; align-items:center; gap:14px;}
+.stage-label{font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:#8A93AD;}
+
+/* ---- Phone frame ---- */
+.phone{
+  width:375px;
+  height:812px;
+  background:#0B0D14;
+  border-radius:52px;
+  padding:14px;
+  box-shadow:0 30px 60px -15px rgba(20,24,43,0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  position:relative;
+}
+.phone-screen{
+  width:100%;
+  height:100%;
+  background:var(--surface);
+  border-radius:38px;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+.notch{
+  position:absolute;
+  top:14px; left:50%; transform:translateX(-50%);
+  width:120px; height:26px;
+  background:#0B0D14;
+  border-radius:0 0 18px 18px;
+  z-index:50;
+}
+.statusbar{
+  height:47px;
+  flex:0 0 auto;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  padding:6px 22px 8px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--text);
+  background:var(--surface);
+  z-index:10;
+}
+.statusbar .icons{display:flex; align-items:center; gap:5px;}
+.app-viewport{
+  flex:1 1 auto;
+  overflow-y:auto;
+  overflow-x:hidden;
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  scrollbar-width:none;
+}
+.app-viewport::-webkit-scrollbar{display:none;}
+#bottomNavSlot{flex:0 0 auto;}
+.screen{min-height:100%; display:flex; flex-direction:column; animation:fadeIn .22s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---- Header ---- */
+.header{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 16px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:20;
+}
+.header h1{font-size:17px; font-weight:700; margin:0; flex:1; text-align:center; margin-right:34px;}
+.icon-btn{
+  width:36px; height:36px; border-radius:12px; border:none;
+  background:var(--bg); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--text); flex:0 0 auto;
+}
+.icon-btn:active{background:var(--border);}
+.header-plain{padding:18px 20px 10px;}
+
+/* ---- Bottom nav ---- */
+.bottomnav{
+  flex:0 0 auto;
+  display:flex;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:8px 4px 10px;
+  z-index:30;
+}
+.navitem{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:none; border:none; cursor:pointer; padding:6px 2px; min-height:44px;
+  color:var(--text-faint); font-size:10.5px; font-weight:600;
+}
+.navitem.active{color:var(--primary);}
+.navitem svg{width:22px; height:22px;}
+
+/* ---- Generic elements ---- */
+.section{padding:16px;}
+.section-title{font-size:15px; font-weight:700; margin:4px 0 12px; display:flex; align-items:center; justify-content:space-between;}
+.section-title .link{font-size:12.5px; font-weight:600; color:var(--primary);}
+.btn{
+  border:none; border-radius:var(--radius-sm); font-weight:700; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  font-family:inherit; min-height:46px; font-size:14.5px; transition:transform .1s;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--primary); color:#fff;}
+.btn-secondary{background:var(--secondary); color:#fff;}
+.btn-outline{background:#fff; color:var(--primary); border:1.5px solid var(--primary);}
+.btn-ghost{background:var(--bg); color:var(--text);}
+.btn-danger-outline{background:#fff; color:var(--danger); border:1.5px solid var(--danger);}
+.btn-block{width:100%;}
+.btn-sm{min-height:38px; font-size:13px; padding:0 12px; border-radius:10px;}
+.btn:disabled{opacity:.5; cursor:not-allowed;}
+
+.input-group{margin-bottom:14px;}
+.input-label{font-size:12.5px; font-weight:600; color:var(--text-muted); margin-bottom:6px; display:block;}
+.input, textarea.input, select.input{
+  width:100%; border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  padding:12px 14px; font-size:14.5px; font-family:inherit; background:#fff; color:var(--text);
+}
+.input:focus, textarea.input:focus, select.input:focus{outline:none; border-color:var(--primary);}
+textarea.input{resize:none; min-height:90px;}
+.input-error{border-color:var(--danger) !important;}
+.error-text{color:var(--danger); font-size:11.5px; margin-top:4px;}
+
+.card{background:var(--surface); border-radius:var(--radius-md); box-shadow:var(--shadow-card); padding:14px;}
+.badge{
+  display:inline-flex; align-items:center; padding:4px 10px; border-radius:100px;
+  font-size:11px; font-weight:700; white-space:nowrap;
+}
+.badge-blue{background:var(--primary-light); color:var(--primary);}
+.badge-green{background:var(--secondary-light); color:var(--secondary);}
+.badge-amber{background:var(--warning-light); color:var(--warning);}
+.badge-red{background:var(--danger-light); color:var(--danger);}
+.badge-gray{background:#EEF0F5; color:var(--text-muted);}
+
+.chip{padding:8px 14px; border-radius:100px; background:var(--bg); font-size:12.5px; font-weight:600; color:var(--text-muted); border:1px solid var(--border); cursor:pointer; white-space:nowrap;}
+.chip.active{background:var(--primary); color:#fff; border-color:var(--primary);}
+
+.avatar{border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; flex:0 0 auto;}
+.logo-tile{border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; flex:0 0 auto;}
+
+.tabs{display:flex; gap:6px; overflow-x:auto; padding:0 16px 12px; scrollbar-width:none; flex-shrink:0;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab-item{padding:9px 15px; border-radius:100px; font-size:12.5px; font-weight:700; white-space:nowrap; background:var(--bg); color:var(--text-muted); cursor:pointer; border:none; font-family:inherit;}
+.tab-item.active{background:var(--text); color:#fff;}
+
+.divider{height:1px; background:var(--border); margin:12px 0;}
+.empty-state{display:flex; flex-direction:column; align-items:center; text-align:center; padding:60px 30px; color:var(--text-muted);}
+.empty-state svg{margin-bottom:14px; opacity:.5;}
+.empty-state h3{font-size:15px; color:var(--text); margin:0 0 6px;}
+.empty-state p{font-size:13px; margin:0; line-height:1.5;}
+
+/* ---- Overlay / bottom sheet / modal / toast ---- */
+.overlay{position:absolute; inset:0; background:rgba(10,12,20,0.45); z-index:100; display:flex; align-items:flex-end; animation:fadeIn .18s ease;}
+.overlay.center{align-items:center; justify-content:center; padding:24px;}
+.sheet{width:100%; background:#fff; border-radius:22px 22px 0 0; max-height:85%; overflow-y:auto; animation:slideUp .24s ease;}
+@keyframes slideUp{from{transform:translateY(30px); opacity:.5;} to{transform:translateY(0); opacity:1;}}
+.sheet-handle{width:38px; height:4px; background:var(--border); border-radius:10px; margin:10px auto 4px;}
+.sheet-header{padding:10px 18px 14px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border);}
+.sheet-header h3{margin:0; font-size:16px; font-weight:700;}
+.sheet-body{padding:16px 18px;}
+.sheet-footer{padding:12px 18px 18px; display:flex; gap:10px; border-top:1px solid var(--border);}
+.modal-card{width:100%; max-width:300px; background:#fff; border-radius:20px; padding:24px 20px; text-align:center; animation:popIn .18s ease;}
+@keyframes popIn{from{transform:scale(.92); opacity:0;} to{transform:scale(1); opacity:1;}}
+.modal-icon{width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;}
+
+.toast{
+  position:absolute; left:16px; right:16px; bottom:90px; z-index:200;
+  background:#14182B; color:#fff; padding:13px 16px; border-radius:14px;
+  font-size:13px; font-weight:600; display:flex; align-items:center; gap:10px;
+  box-shadow:var(--shadow-pop); animation:toastIn .25s ease;
+}
+.toast.success{background:#14532D;}
+.toast.error{background:#5C1A1E;}
+@keyframes toastIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+.switch{width:44px; height:26px; border-radius:100px; background:var(--border); position:relative; cursor:pointer; flex:0 0 auto; transition:background .15s;}
+.switch.on{background:var(--secondary);}
+.switch .knob{position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 3px rgba(0,0,0,0.25);}
+.switch.on .knob{left:21px;}
+
+.row{display:flex; align-items:center; gap:12px;}
+.row-between{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.list-row{display:flex; align-items:center; gap:12px; padding:14px 16px; background:#fff; cursor:pointer;}
+.list-row:active{background:var(--bg);}
+.list-row + .list-row{border-top:1px solid var(--border);}
+
+.progress-track{height:5px; background:var(--border); border-radius:10px; overflow:hidden;}
+.progress-fill{height:100%; background:var(--primary); border-radius:10px; transition:width .2s;}
+
+::placeholder{color:var(--text-faint);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="stage-label" id="stageLabel">JobConnect — Ứng viên</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="phone-screen">
+      <div class="statusbar">
+        <span id="clockTime">9:41</span>
+        <div class="icons">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><rect x="0" y="6" width="3" height="5" rx="0.5" fill="currentColor"/><rect x="4.5" y="4" width="3" height="7" rx="0.5" fill="currentColor"/><rect x="9" y="2" width="3" height="9" rx="0.5" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="0.5" fill="currentColor"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M7.5 2C4.9 2 2.6 3 1 4.6l1.4 1.4C3.7 4.7 5.5 4 7.5 4s3.8.7 5.1 2l1.4-1.4C12.4 3 10.1 2 7.5 2Z" fill="currentColor"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></svg>
+          <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="17" height="7" rx="1.3" fill="currentColor"/><rect x="22.5" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor"/></svg>
+        </div>
+      </div>
+      <div class="app-viewport" id="viewport"></div>
+      <div id="bottomNavSlot"></div>
+    </div>
+  </div>
+  <div class="stage-label" id="doneLabel"></div>
+</div>
+<script>
+/* ============================================================
+   JOBCONNECT PROTOTYPE — MOCK DATA
+============================================================ */
+const COMPANY_COLORS = ['#2457E8','#18A957','#DB8B12','#8B5CF6','#E5484D','#0EA5A5'];
+function initials(str){ return str.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function colorFor(id){ return COMPANY_COLORS[ (typeof id==='number'?id:String(id).length) % COMPANY_COLORS.length ]; }
+function fmtSalary(min,max){ return `${min} - ${max} triệu`; }
+function timeAgo(h){ if(h<24) return `${h} giờ trước`; return `${Math.floor(h/24)} ngày trước`; }
+
+const MOCK_COMPANIES = [
+  {id:'c1', name:'Tech Solutions VN', industry:'Công nghệ thông tin', size:'100-500 nhân viên', website:'techsolutions.vn', desc:'Công ty phát triển phần mềm hàng đầu, chuyên về giải pháp AI và Cloud cho doanh nghiệp vừa và nhỏ.'},
+  {id:'c2', name:'Golden Retail Group', industry:'Bán lẻ', size:'500-1000 nhân viên', website:'goldenretail.vn', desc:'Chuỗi bán lẻ hàng tiêu dùng lớn tại Việt Nam với hơn 200 cửa hàng trên toàn quốc.'},
+  {id:'c3', name:'FinBank Digital', industry:'Tài chính - Ngân hàng', size:'1000+ nhân viên', website:'finbank.vn', desc:'Ngân hàng số tiên phong trong chuyển đổi số ngành tài chính tại Việt Nam.'},
+  {id:'c4', name:'GreenLeaf F&B', industry:'Ẩm thực - Dịch vụ', size:'50-100 nhân viên', website:'greenleaf.vn', desc:'Chuỗi nhà hàng thực phẩm sạch, hướng đến phong cách sống lành mạnh.'},
+  {id:'c5', name:'MyCompany JSC', industry:'Công nghệ thông tin', size:'20-50 nhân viên', website:'mycompany.vn', desc:'Công ty khởi nghiệp công nghệ, xây dựng nền tảng tuyển dụng thông minh JobConnect.', isMine:true, vip:false},
+];
+
+const MOCK_JOBS = [
+  {id:'j1', title:'Business Analyst', companyId:'c1', location:'Quận 1, TP.HCM', salaryMin:18, salaryMax:28, type:'Toàn thời gian', exp:'2-4 năm', category:'IT phần mềm', posted:5, desc:'Phân tích nghiệp vụ, thu thập & tài liệu hóa yêu cầu cho các dự án phần mềm doanh nghiệp.', requirements:['Tốt nghiệp CNTT/Kinh tế','2+ năm kinh nghiệm BA','Thành thạo BPMN, UML','Tiếng Anh giao tiếp tốt'], benefits:['Bảo hiểm sức khỏe cao cấp','Thưởng dự án','13-15 tháng lương','Đào tạo BABOK, PMI'], status:'active', applicants:34, views:512},
+  {id:'j2', title:'Mobile Developer (Flutter)', companyId:'c1', location:'Quận 7, TP.HCM', salaryMin:20, salaryMax:35, type:'Toàn thời gian', exp:'1-3 năm', category:'IT phần mềm', posted:12, desc:'Phát triển ứng dụng di động đa nền tảng bằng Flutter cho hệ sinh thái sản phẩm công ty.', requirements:['Thành thạo Flutter/Dart','Hiểu REST API, state management','Kinh nghiệm publish app'], benefits:['Remote linh hoạt 2 ngày/tuần','MacBook cấp phát','Bảo hiểm 24/7'], status:'active', applicants:21, views:340},
+  {id:'j3', title:'Nhân viên bán hàng', companyId:'c2', location:'Quận Bình Thạnh, TP.HCM', salaryMin:8, salaryMax:14, type:'Toàn thời gian', exp:'Không yêu cầu', category:'Bán lẻ', posted:2, desc:'Tư vấn, bán hàng và chăm sóc khách hàng tại cửa hàng flagship.', requirements:['Giao tiếp tốt','Chịu được áp lực doanh số','Ưu tiên có kinh nghiệm bán lẻ'], benefits:['Hoa hồng hấp dẫn','Đồng phục miễn phí','Thưởng tháng 13'], status:'active', applicants:58, views:890},
+  {id:'j4', title:'Chuyên viên Phân tích Tín dụng', companyId:'c3', location:'Quận 3, TP.HCM', salaryMin:16, salaryMax:24, type:'Toàn thời gian', exp:'1-2 năm', category:'Tài chính - Ngân hàng', posted:8, desc:'Thẩm định hồ sơ vay, phân tích rủi ro tín dụng khách hàng cá nhân & doanh nghiệp.', requirements:['Tốt nghiệp Tài chính/Ngân hàng','Kỹ năng excel, phân tích số liệu','Cẩn thận, trung thực'], benefits:['Lương tháng 13-14','Bảo hiểm nhân thọ','Lộ trình thăng tiến rõ ràng'], status:'active', applicants:15, views:220},
+  {id:'j5', title:'Đầu bếp phụ bếp', companyId:'c4', location:'Quận 2, TP.HCM', salaryMin:9, salaryMax:13, type:'Ca linh hoạt', exp:'Dưới 1 năm', category:'Ẩm thực - Dịch vụ', posted:20, desc:'Hỗ trợ bếp trưởng chuẩn bị nguyên liệu và chế biến món ăn theo tiêu chuẩn nhà hàng.', requirements:['Chăm chỉ, đúng giờ','Ưu tiên biết chế biến món chay/eat-clean'], benefits:['Bao ăn ca','Thưởng chuyên cần','Xét tăng lương 6 tháng/lần'], status:'paused', applicants:9, views:120},
+  {id:'j6', title:'UI/UX Designer', companyId:'c5', location:'Quận 10, TP.HCM (Remote OK)', salaryMin:15, salaryMax:25, type:'Toàn thời gian', exp:'1-3 năm', category:'IT phần mềm', posted:1, desc:'Thiết kế trải nghiệm & giao diện cho nền tảng tuyển dụng JobConnect.', requirements:['Thành thạo Figma','Tư duy UX rõ ràng','Portfolio ứng dụng mobile'], benefits:['Startup năng động','Cổ phần ESOP','Remote linh hoạt'], status:'active', applicants:12, views:180},
+  {id:'j7', title:'Kế toán tổng hợp', companyId:'c2', location:'Quận 5, TP.HCM', salaryMin:12, salaryMax:18, type:'Toàn thời gian', exp:'2-3 năm', category:'Kế toán - Kiểm toán', posted:15, desc:'Hạch toán, lập báo cáo tài chính, làm việc với cơ quan thuế.', requirements:['Tốt nghiệp Kế toán/Kiểm toán','Thành thạo MISA/Excel','Chứng chỉ kế toán trưởng là lợi thế'], benefits:['Thưởng hiệu quả kinh doanh','Bảo hiểm đầy đủ'], status:'closed', applicants:40, views:610},
+  {id:'j8', title:'Digital Marketing Executive', companyId:'c3', location:'Quận 1, TP.HCM', salaryMin:13, salaryMax:20, type:'Toàn thời gian', exp:'1-2 năm', category:'Marketing', posted:6, desc:'Lên kế hoạch & triển khai chiến dịch marketing đa kênh cho sản phẩm ngân hàng số.', requirements:['Kinh nghiệm chạy ads Facebook/Google','Content tốt','Sáng tạo, chủ động'], benefits:['Môi trường trẻ, sáng tạo','Ngân sách chạy chiến dịch riêng'], status:'active', applicants:27, views:410},
+];
+
+const MOCK_CV_LIST = [
+  {id:'cv1', name:'CV_Nguyen_Van_A_BA.pdf', updated:'12/07/2026', primary:true},
+  {id:'cv2', name:'CV_Nguyen_Van_A_English.pdf', updated:'02/05/2026', primary:false},
+];
+
+const CANDIDATE_NAMES = ['Trần Thị Mai','Lê Văn Hùng','Phạm Thu Hương','Nguyễn Đức Anh','Vũ Thị Ngọc','Đặng Quốc Bảo','Hoàng Thị Lan','Bùi Minh Tâm','Đỗ Thanh Tùng','Ngô Thị Yến'];
+const SKILL_POOL = ['Business Analysis','SQL','Excel nâng cao','BPMN','Figma','Flutter','React Native','Giao tiếp','Quản lý dự án','Tiếng Anh B2','Photoshop','Kế toán MISA'];
+function makeCandidates(jobId, n){
+  const arr=[];
+  for(let i=0;i<n;i++){
+    const name = CANDIDATE_NAMES[(jobId.charCodeAt(1)+i)%CANDIDATE_NAMES.length]+(i>=CANDIDATE_NAMES.length?` ${i}`:'');
+    arr.push({
+      id:`${jobId}_cand${i}`, jobId, name,
+      position:['Ứng viên BA','Fresher','Chuyên viên','Nhân sự có kinh nghiệm'][i%4],
+      exp:`${1+(i%5)} năm kinh nghiệm`,
+      skills:[SKILL_POOL[i%SKILL_POOL.length], SKILL_POOL[(i+3)%SKILL_POOL.length], SKILL_POOL[(i+5)%SKILL_POOL.length]],
+      match: 60 + ((i*13)%38),
+      status:['Mới','Sàng lọc','Phỏng vấn','Offer','Từ chối'][i%5],
+      starred:false, tags:[], color: colorFor(i+jobId.length),
+      appliedDate: `${(i%27)+1}/07/2026`,
+    });
+  }
+  return arr;
+}
+
+/* ============================================================
+   STATE
+============================================================ */
+const state = {
+  role: null,                // 'candidate' | 'recruiter'
+  screen: 'splash',
+  stack: [],
+  authMode: 'login',         // 'login' | 'register'
+  user: null,
+  jobs: JSON.parse(JSON.stringify(MOCK_JOBS)),
+  companies: JSON.parse(JSON.stringify(MOCK_COMPANIES)),
+  savedJobIds: new Set(['j2']),
+  applications: [
+    {id:'ap1', jobId:'j3', status:'Đang xem', appliedDate:'10/08/2026', cv:'CV_Nguyen_Van_A_BA.pdf', cover:'Em rất mong muốn được ứng tuyển vị trí này.'},
+    {id:'ap2', jobId:'j1', status:'Phỏng vấn', appliedDate:'02/08/2026', cv:'CV_Nguyen_Van_A_BA.pdf', cover:'Tôi có 2 năm kinh nghiệm BA phù hợp với vị trí.'},
+    {id:'ap3', jobId:'j7', status:'Từ chối', appliedDate:'20/07/2026', cv:'CV_Nguyen_Van_A_BA.pdf', cover:'Kính gửi anh/chị tuyển dụng...'},
+  ],
+  cvs: JSON.parse(JSON.stringify(MOCK_CV_LIST)),
+  notifications: [
+    {id:'n1', role:'candidate', title:'Hồ sơ của bạn đã được xem', msg:'Tech Solutions VN vừa xem hồ sơ ứng tuyển Business Analyst của bạn.', time:'2 giờ trước', read:false, target:{screen:'applicationDetail', params:{id:'ap2'}}},
+    {id:'n2', role:'candidate', title:'Lịch phỏng vấn mới', msg:'Bạn có lịch phỏng vấn vị trí Business Analyst vào 22/08/2026, 09:00.', time:'5 giờ trước', read:false, target:{screen:'applicationDetail', params:{id:'ap2'}}},
+    {id:'n3', role:'candidate', title:'Việc làm phù hợp với bạn', msg:'UI/UX Designer tại MyCompany JSC — phù hợp 92% với hồ sơ của bạn.', time:'1 ngày trước', read:true, target:{screen:'jobDetail', params:{id:'j6'}}},
+    {id:'n4', role:'candidate', title:'Cập nhật trạng thái ứng tuyển', msg:'Đơn ứng tuyển Kế toán tổng hợp đã bị từ chối.', time:'3 ngày trước', read:true, target:{screen:'applicationDetail', params:{id:'ap3'}}},
+    {id:'r1', role:'recruiter', title:'Ứng viên mới', msg:'Trần Thị Mai vừa ứng tuyển vị trí Business Analyst.', time:'1 giờ trước', read:false, target:{screen:'r_candidates', params:{jobId:'j1'}}},
+    {id:'r2', role:'recruiter', title:'Tin sắp hết hạn', msg:'Tin "Nhân viên bán hàng" sẽ hết hạn trong 2 ngày.', time:'4 giờ trước', read:false, target:{screen:'r_jobDetail', params:{id:'j3'}}},
+    {id:'r3', role:'recruiter', title:'Ứng viên phản hồi lịch phỏng vấn', msg:'Lê Văn Hùng đã xác nhận tham gia phỏng vấn.', time:'1 ngày trước', read:true, target:{screen:'r_candidates', params:{jobId:'j2'}}},
+    {id:'r4', role:'recruiter', title:'Gói dịch vụ', msg:'Gói VIP Cơ bản của bạn sẽ hết hạn sau 5 ngày.', time:'2 ngày trước', read:true, target:{screen:'r_vip', params:{}}},
+  ],
+  candidatesByJob: {},
+  filters: {q:'', category:'', location:'', salary:'', exp:'', type:''},
+  tempApply: {},
+  tempJob: {},
+  tempProfile: {},
+  tempCompany: {},
+  sheet: null,
+  modal: null,
+  toast: null,
+  chatMessages: {},
+  chatUnreadCandidate: {},
+  interviews: [],
+  notifSettings: {app:true, email:true, sms:false},
+  privacySettings: {profilePublic:true, showContact:false},
+};
+MOCK_JOBS.forEach(j=>{ state.candidatesByJob[j.id] = makeCandidates(j.id, 3 + (j.id.charCodeAt(1)%4)); });
+
+// Seed a demo conversation between the logged-in candidate persona and the recruiter for job j6
+// (the recruiter persona's own company job), so the messaging feature has visible content
+// (and an unread badge) right away, and is visible from both the candidate and recruiter sides.
+state.candidatesByJob['j6'].unshift({
+  id:'me_j6', jobId:'j6', name:'Nguyễn Văn A', position:'Ứng viên UI/UX', exp:'2 năm kinh nghiệm',
+  skills:['Figma','UX Research','Business Analysis'], match:88, status:'Sàng lọc', starred:false, tags:[],
+  color: colorFor('me_j6'), appliedDate:'02/08/2026', isMe:true,
+});
+state.chatMessages['j6'] = [
+  {from:'recruiter', text:'Chào Văn A, cảm ơn bạn đã quan tâm vị trí UI/UX Designer tại MyCompany JSC!', time:'09:00'},
+  {from:'recruiter', text:'Bạn có thể chia sẻ portfolio gần đây được không?', time:'09:02'},
+];
+state.chatUnreadCandidate['j6'] = true;
+
+/* ============================================================
+   NAVIGATION / UTIL
+============================================================ */
+const ROOT_SCREENS = {
+  candidate: ['home','search','applications','notifications','profile'],
+  recruiter: ['r_home','r_jobs','r_notifications','r_company','r_candidatesRoot'],
+};
+function navigate(screen, params={}, opts={}){
+  if(!opts.replace){
+    state.stack.push({screen: state.screen, params: state.params||{}});
+  }
+  state.screen = screen;
+  state.params = params;
+  state.sheet = null; state.modal = null;
+  render();
+  scrollTop();
+}
+function switchTab(screen){
+  state.stack = [];
+  state.screen = screen;
+  state.params = {};
+  state.sheet = null; state.modal = null;
+  render();
+  scrollTop();
+}
+function goBack(){
+  if(state.stack.length){
+    const prev = state.stack.pop();
+    state.screen = prev.screen;
+    state.params = prev.params;
+  } else {
+    state.screen = state.role==='recruiter' ? 'r_home' : 'home';
+    state.params = {};
+  }
+  state.sheet = null; state.modal = null;
+  render();
+  scrollTop();
+}
+function scrollTop(){ const vp=document.getElementById('viewport'); if(vp) vp.scrollTop = 0; }
+function openSheet(type, params={}){ state.sheet = {type, params}; render(); }
+function closeSheet(){ state.sheet = null; render(); }
+function openModal(type, params={}){ state.modal = {type, params}; render(); }
+function closeModal(){ state.modal = null; render(); }
+let toastTimer=null;
+function showToast(msg, kind='default'){
+  state.toast = {msg, kind};
+  render();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ state.toast=null; render(); }, 2200);
+}
+function jobById(id){ return state.jobs.find(j=>j.id===id); }
+function companyById(id){ return state.companies.find(c=>c.id===id); }
+function appById(id){ return state.applications.find(a=>a.id===id); }
+function candById(id){ for(const jid in state.candidatesByJob){ const f=state.candidatesByJob[jid].find(c=>c.id===id); if(f) return f; } return null; }
+function myName(){ return (state.user && state.user.name) || 'Nguyễn Văn A'; }
+function getSelectedCvId(){
+  // Single source of truth for "which CV is selected to apply with".
+  // Falls back to the primary CV, then the first CV, if nothing (or something
+  // stale/deleted) is set in tempApply — but never assumes multiple CVs can be on.
+  if(state.tempApply.cvId && state.cvs.some(c=>c.id===state.tempApply.cvId)) return state.tempApply.cvId;
+  const primary = state.cvs.find(c=>c.primary);
+  if(primary) return primary.id;
+  return state.cvs[0] ? state.cvs[0].id : null;
+}
+function ensureMyCandidateEntry(jobId){
+  const list = state.candidatesByJob[jobId] || (state.candidatesByJob[jobId]=[]);
+  let me = list.find(c=>c.isMe);
+  if(!me){
+    me = {id:'me_'+jobId, jobId, name: myName(), position:'Ứng viên', exp:(state.user&&state.user.exp)||'2 năm kinh nghiệm',
+      skills:(state.user&&state.user.skills)||['Business Analysis'], match: 75, status:'Mới', starred:false, tags:[],
+      color: colorFor('me_'+jobId), appliedDate: new Date().toLocaleDateString('vi-VN'), isMe:true};
+    list.unshift(me);
+  }
+  return me;
+}
+function ensureConversation(jobId){
+  if(!state.chatMessages[jobId]){
+    const job = jobById(jobId); const co = companyById(job.companyId);
+    state.chatMessages[jobId] = [
+      {from:'recruiter', text:`Chào bạn, cảm ơn bạn đã quan tâm đến vị trí ${job.title} tại ${co.name}!`, time: new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})},
+    ];
+  }
+  return state.chatMessages[jobId];
+}
+function candidateConversations(){
+  const list = Object.keys(state.chatMessages)
+    .filter(k=>jobById(k))
+    .map(jobId=>{
+      const job = jobById(jobId); const co = companyById(job.companyId);
+      const msgs = state.chatMessages[jobId];
+      const last = msgs[msgs.length-1];
+      return {jobId, job, co, last, unread: !!state.chatUnreadCandidate[jobId]};
+    });
+  list.sort((a,b)=> (b.unread?1:0) - (a.unread?1:0));
+  return list;
+}
+function candidateUnreadTotal(){ return Object.values(state.chatUnreadCandidate).filter(Boolean).length; }
+function ChatBubbles(messages, viewerRole){
+  return messages.map(m=>{
+    const mine = m.from===viewerRole;
+    return `<div style="display:flex; ${mine?'justify-content:flex-end;':''}">
+      <div style="max-width:75%; padding:10px 14px; border-radius:16px; font-size:13.5px; line-height:1.4; background:${mine?'var(--primary)':'#fff'}; color:${mine?'#fff':'var(--text)'}; box-shadow:var(--shadow-card);">${m.text}<div style="font-size:10px; opacity:.7; margin-top:4px;">${m.time}</div></div>
+    </div>`;
+  }).join('');
+}
+function myCompany(){ return state.companies.find(c=>c.isMine); }
+function unreadCount(role){ return state.notifications.filter(n=>n.role===role && !n.read).length; }
+
+/* ============================================================
+   ICONS (feather-style inline svg)
+============================================================ */
+const ICONS = {
+  back: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  search: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>`,
+  filter: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`,
+  bookmark: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  bookmarkFill: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>`,
+  briefcase: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+  doc: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`,
+  bell: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>`,
+  user: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>`,
+  building: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M9 6h1M14 6h1M9 10h1M14 10h1M9 14h1M14 14h1"/></svg>`,
+  people: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  chevronR: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
+  check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+  checkCircle: `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>`,
+  x: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+  alertCircle: `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>`,
+  mapPin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  cash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>`,
+  clock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+  star: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/></svg>`,
+  starFill: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/></svg>`,
+  chat: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  share: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>`,
+  settings: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  lock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  help: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><path d="M12 17h.01"/></svg>`,
+  logout: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>`,
+  edit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`,
+  upload: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>`,
+  plus: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  trend: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg>`,
+  tag: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 12.4L12 21 3 12V3h9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>`,
+  spark: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>`,
+  download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>`,
+  send: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>`,
+  crown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M4 20l-1-9 5 4 4-7 4 7 5-4-1 9"/></svg>`,
+  calendar: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+};
+
+/* ============================================================
+   REUSABLE COMPONENTS
+============================================================ */
+function Header(title, opts={}){
+  const rightBtn = opts.right || '';
+  return `<div class="header">
+    <button class="icon-btn" data-action="back">${ICONS.back}</button>
+    <h1>${title}</h1>
+    ${rightBtn}
+  </div>`;
+}
+
+function BottomNavCandidate(active){
+  const items = [
+    {key:'home', label:'Trang chủ', icon:ICONS.home},
+    {key:'search', label:'Tìm việc', icon:ICONS.search},
+    {key:'applications', label:'Ứng tuyển', icon:ICONS.doc},
+    {key:'notifications', label:'Thông báo', icon:ICONS.bell, badge:unreadCount('candidate')},
+    {key:'profile', label:'Hồ sơ', icon:ICONS.user},
+  ];
+  return `<div class="bottomnav">${items.map(it=>`
+    <button class="navitem ${active===it.key?'active':''}" data-action="tab" data-screen="${it.key}">
+      <span style="position:relative;">${it.icon}${it.badge?`<span style="position:absolute;top:-4px;right:-6px;width:8px;height:8px;border-radius:50%;background:var(--danger);"></span>`:''}</span>
+      ${it.label}
+    </button>`).join('')}</div>`;
+}
+function BottomNavRecruiter(active){
+  const items = [
+    {key:'r_home', label:'Trang chủ', icon:ICONS.home},
+    {key:'r_jobs', label:'Tin tuyển dụng', icon:ICONS.briefcase},
+    {key:'r_candidatesRoot', label:'Ứng viên', icon:ICONS.people},
+    {key:'r_notifications', label:'Thông báo', icon:ICONS.bell, badge:unreadCount('recruiter')},
+    {key:'r_company', label:'Công ty', icon:ICONS.building},
+  ];
+  return `<div class="bottomnav">${items.map(it=>`
+    <button class="navitem ${active===it.key?'active':''}" data-action="tab" data-screen="${it.key}">
+      <span style="position:relative;">${it.icon}${it.badge?`<span style="position:absolute;top:-4px;right:-6px;width:8px;height:8px;border-radius:50%;background:var(--danger);"></span>`:''}</span>
+      ${it.label}
+    </button>`).join('')}</div>`;
+}
+
+function statusBadge(status){
+  const map = {
+    'Đã nộp':'badge-blue', 'Đang xem':'badge-amber', 'Phỏng vấn':'badge-green', 'Từ chối':'badge-red',
+    'Mới':'badge-blue', 'Sàng lọc':'badge-amber', 'Offer':'badge-green',
+    'Đang tuyển':'badge-green','Tạm dừng':'badge-amber','Đã đóng':'badge-gray','active':'badge-green','paused':'badge-amber','closed':'badge-gray',
+  };
+  const label = {'active':'Đang tuyển','paused':'Tạm dừng','closed':'Đã đóng'}[status] || status;
+  return `<span class="badge ${map[status]||'badge-gray'}">${label}</span>`;
+}
+
+function JobCard(job, opts={}){
+  const c = companyById(job.companyId);
+  const saved = state.savedJobIds.has(job.id);
+  const applied = state.applications.some(a=>a.jobId===job.id);
+  return `<div class="card" style="margin-bottom:12px; cursor:pointer;" data-action="openJob" data-id="${job.id}">
+    <div class="row" style="align-items:flex-start;">
+      <div class="logo-tile" style="width:46px;height:46px;background:${colorFor(c.id)};font-size:15px;">${initials(c.name)}</div>
+      <div style="flex:1; min-width:0;">
+        <div class="row-between" style="align-items:flex-start;">
+          <div style="min-width:0;">
+            <div style="font-size:14.5px; font-weight:700; line-height:1.3;">${job.title}</div>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">${c.name}</div>
+          </div>
+          <button class="icon-btn" style="width:32px;height:32px; color:${saved?'var(--primary)':'var(--text-faint)'};" data-action="toggleSave" data-id="${job.id}">${saved?ICONS.bookmarkFill:ICONS.bookmark}</button>
+        </div>
+        <div class="row" style="gap:10px; margin-top:8px; flex-wrap:wrap;">
+          <span style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:4px;">${ICONS.mapPin}${job.location.split(',')[0]}</span>
+          <span style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:4px;">${ICONS.cash}${fmtSalary(job.salaryMin,job.salaryMax)}</span>
+        </div>
+        <div class="row-between" style="margin-top:10px;">
+          <span class="badge badge-blue">${job.category}</span>
+          ${applied?`<span class="badge badge-green">Đã nộp</span>`:`<span style="font-size:11px; color:var(--text-faint);">${timeAgo(job.posted*24)}</span>`}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function CandidateCard(cand, opts={}){
+  return `<div class="card" style="margin-bottom:12px;">
+    <div class="row" style="align-items:flex-start; cursor:pointer;" data-action="openCandidate" data-id="${cand.id}">
+      <div class="avatar" style="width:44px;height:44px;background:${cand.color};font-size:14px;">${initials(cand.name)}</div>
+      <div style="flex:1; min-width:0;">
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <div style="font-size:14.5px; font-weight:700;">${cand.name}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:1px;">${cand.position} · ${cand.exp}</div>
+          </div>
+          <button class="icon-btn" style="width:30px;height:30px; color:${cand.starred?'var(--warning)':'var(--text-faint)'};" data-action="toggleStar" data-id="${cand.id}">${cand.starred?ICONS.starFill:ICONS.star}</button>
+        </div>
+        <div class="row" style="gap:6px; margin-top:8px; flex-wrap:wrap;">
+          ${cand.skills.map(s=>`<span class="badge badge-gray">${s}</span>`).join('')}
+        </div>
+        <div class="row-between" style="margin-top:10px;">
+          <span class="badge badge-green" style="background:var(--secondary-light);">${ICONS.spark} ${cand.match}% phù hợp</span>
+          ${statusBadge(cand.status)}
+        </div>
+        ${cand.tags.length?`<div class="row" style="gap:6px; margin-top:8px;">${cand.tags.map(t=>`<span class="badge badge-amber">${ICONS.tag} ${t}</span>`).join('')}</div>`:''}
+      </div>
+    </div>
+    <div class="row" style="gap:8px; margin-top:12px;">
+      <button class="btn btn-outline btn-sm" style="flex:1;" data-action="inviteCandidate" data-id="${cand.id}">Mời phỏng vấn</button>
+      <button class="btn btn-ghost btn-sm" style="flex:1;" data-action="openChat" data-id="${cand.id}">${ICONS.chat} Nhắn tin</button>
+    </div>
+  </div>`;
+}
+
+function ToastEl(){
+  if(!state.toast) return '';
+  const icon = state.toast.kind==='success'?ICONS.check:(state.toast.kind==='error'?ICONS.x:'');
+  return `<div class="toast ${state.toast.kind}">${icon}<span>${state.toast.msg}</span></div>`;
+}
+
+function switchRow(label, key, sub=''){
+  const on = state.notifSettings[key]!==undefined ? state.notifSettings[key] : state.privacySettings[key];
+  return `<div class="list-row" data-action="toggleSetting" data-key="${key}">
+    <div style="flex:1;">
+      <div style="font-size:14px; font-weight:600;">${label}</div>
+      ${sub?`<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${sub}</div>`:''}
+    </div>
+    <div class="switch ${on?'on':''}"><div class="knob"></div></div>
+  </div>`;
+}
+
+/* ============================================================
+   MAIN RENDER DISPATCHER
+============================================================ */
+function render(){
+  const vp = document.getElementById('viewport');
+  const navSlot = document.getElementById('bottomNavSlot');
+  const label = document.getElementById('stageLabel');
+  if(label) label.textContent = 'JobConnect' + (state.role ? (state.role==='candidate' ? ' — Ứng viên' : ' — Nhà tuyển dụng') : '');
+  let html = '';
+  let nav = '';
+  const candRoots = ['home','search','applications','notifications','profile'];
+  const recRoots = ['r_home','r_jobs','r_candidatesRoot','r_notifications','r_company'];
+  if(state.role==='candidate' && candRoots.includes(state.screen)) nav = BottomNavCandidate(state.screen);
+  else if(state.role==='recruiter' && recRoots.includes(state.screen)) nav = BottomNavRecruiter(state.screen);
+  switch(state.screen){
+    case 'splash': html = screenSplash(); break;
+    case 'role': html = screenRole(); break;
+    case 'auth': html = screenAuth(); break;
+    // candidate
+    case 'home': html = screenHome(); break;
+    case 'search': html = screenSearch(); break;
+    case 'jobDetail': html = screenJobDetail(); break;
+    case 'apply': html = screenApply(); break;
+    case 'applications': html = screenApplications(); break;
+    case 'applicationDetail': html = screenApplicationDetail(); break;
+    case 'notifications': html = screenNotifications(); break;
+    case 'profile': html = screenProfile(); break;
+    case 'editProfile': html = screenEditProfile(); break;
+    case 'cvManager': html = screenCvManager(); break;
+    case 'notifSettings': html = screenNotifSettings(); break;
+    case 'privacy': html = screenPrivacy(); break;
+    case 'help': html = screenHelp(); break;
+    case 'companyView': html = screenCompanyView(); break;
+    case 'candidateChatList': html = screenCandidateChatList(); break;
+    case 'candidateChatDetail': html = screenCandidateChatDetail(); break;
+    // recruiter
+    case 'r_home': html = screenRHome(); break;
+    case 'r_jobs': html = screenRJobs(); break;
+    case 'r_createJob': html = screenRCreateJob(); break;
+    case 'r_jobDetail': html = screenRJobDetail(); break;
+    case 'r_candidatesRoot': html = screenRCandidatesRoot(); break;
+    case 'r_candidates': html = screenRCandidates(); break;
+    case 'r_candidateProfile': html = screenRCandidateProfile(); break;
+    case 'r_aiMatching': html = screenRAiMatching(); break;
+    case 'r_notifications': html = screenRNotifications(); break;
+    case 'r_company': html = screenRCompany(); break;
+    case 'r_editCompany': html = screenREditCompany(); break;
+    case 'r_vip': html = screenRVip(); break;
+    case 'r_payment': html = screenRPayment(); break;
+    case 'r_notifSettings': html = screenNotifSettings(true); break;
+    case 'r_privacy': html = screenPrivacy(true); break;
+    case 'r_help': html = screenHelp(true); break;
+    case 'chat': html = screenChat(); break;
+    case 'r_interviewSchedule': html = screenInterviewSchedule(); break;
+    default: html = `<div class="section">Screen not found</div>`;
+  }
+  vp.innerHTML = html + ToastEl() + SheetEl() + ModalEl();
+  navSlot.innerHTML = nav;
+}
+
+function SheetEl(){
+  if(!state.sheet) return '';
+  let body = '';
+  if(state.sheet.type==='filter') body = FilterSheetBody();
+  if(state.sheet.type==='cvSelect') body = CvSelectSheetBody();
+  if(state.sheet.type==='confirmCancel') body = ConfirmSheetBody('Hủy ứng tuyển?','Bạn có chắc muốn hủy đơn ứng tuyển này? Hành động này không thể hoàn tác.','confirmCancelApp','Hủy đơn','Đóng');
+  if(state.sheet.type==='confirmLogout') body = ConfirmSheetBody('Đăng xuất?','Bạn sẽ cần đăng nhập lại để tiếp tục sử dụng JobConnect.','confirmLogout','Đăng xuất','Hủy');
+  if(state.sheet.type==='jobActions') body = JobActionsSheetBody();
+  if(state.sheet.type==='statusChange') body = StatusChangeSheetBody();
+  if(state.sheet.type==='confirmDelCv') body = ConfirmSheetBody('Xóa CV?','CV này sẽ bị xóa khỏi hồ sơ của bạn.','confirmDelCv','Xóa','Hủy');
+  return `<div class="overlay" data-action="closeSheetBg">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      ${body}
+    </div>
+  </div>`;
+}
+function ModalEl(){
+  if(!state.modal) return '';
+  let body='';
+  if(state.modal.type==='applySuccess') body = SuccessModalBody('Nộp hồ sơ thành công!','Đơn ứng tuyển của bạn đã được gửi. Nhà tuyển dụng sẽ liên hệ nếu phù hợp.','closeApplySuccess','Xem đơn ứng tuyển');
+  if(state.modal.type==='jobPostSuccess') body = SuccessModalBody('Đăng tin thành công!','Tin tuyển dụng của bạn đã được đăng và hiển thị cho ứng viên.','closeJobPostSuccess','Xem tin tuyển dụng');
+  if(state.modal.type==='paymentSuccess') body = SuccessModalBody('Thanh toán thành công!','Gói dịch vụ VIP đã được kích hoạt cho công ty của bạn.','closePaymentSuccess','Về Công ty của tôi');
+  if(state.modal.type==='interviewSuccess') body = SuccessModalBody('Đã gửi lời mời phỏng vấn!',`Lời mời phỏng vấn đã được gửi tới ${state.modal.params.name||'ứng viên'}.`,'closeInterviewSuccess','Đóng');
+  return `<div class="overlay center" data-action="closeModalBg">
+    <div class="modal-card">${body}</div>
+  </div>`;
+}
+function SuccessModalBody(title, desc, action, btnLabel){
+  return `<div class="modal-icon" style="background:var(--secondary-light); color:var(--secondary);">${ICONS.checkCircle}</div>
+    <div style="font-size:16px; font-weight:800; margin-bottom:8px;">${title}</div>
+    <div style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:20px;">${desc}</div>
+    <button class="btn btn-primary btn-block" data-action="${action}">${btnLabel}</button>`;
+}
+function ConfirmSheetBody(title, desc, action, confirmLabel, cancelLabel){
+  return `<div class="sheet-body">
+    <div class="modal-icon" style="background:var(--danger-light); color:var(--danger); margin:6px auto 14px;">${ICONS.alertCircle}</div>
+    <div style="font-size:16px; font-weight:800; text-align:center; margin-bottom:8px;">${title}</div>
+    <div style="font-size:13px; color:var(--text-muted); text-align:center; line-height:1.5;">${desc}</div>
+  </div>
+  <div class="sheet-footer">
+    <button class="btn btn-ghost btn-block" data-action="closeSheet">${cancelLabel}</button>
+    <button class="btn btn-block" style="background:var(--danger); color:#fff;" data-action="${action}">${confirmLabel}</button>
+  </div>`;
+}
+
+/* ============================================================
+   ENTRY FLOW: SPLASH / ROLE / AUTH
+============================================================ */
+function screenSplash(){
+  setTimeout(()=>{ if(state.screen==='splash'){ switchTab('role'); } }, 2400);
+  return `<div class="screen" style="align-items:center; justify-content:center; background:linear-gradient(160deg,var(--primary) 0%, #1734A0 100%); flex:1; color:#fff; position:relative;" data-action="skipSplash">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+      <div style="width:84px; height:84px; border-radius:24px; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px);">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      </div>
+      <div style="font-size:26px; font-weight:800; letter-spacing:-0.02em;">JobConnect</div>
+      <div style="font-size:13px; opacity:.85;">Kết nối việc làm — Kết nối tương lai</div>
+      <div style="margin-top:22px; width:34px; height:34px; border:3px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 0.9s linear infinite;"></div>
+    </div>
+    <div style="position:absolute; bottom:36px; font-size:12px; opacity:.75;">Chạm để bỏ qua</div>
+  </div>
+  <style>@keyframes spin{to{transform:rotate(360deg);}}</style>`;
+}
+
+function screenRole(){
+  return `<div class="screen">
+    <div class="section" style="padding-top:56px; text-align:center;">
+      <div style="width:64px;height:64px;border-radius:18px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;margin:0 auto 18px; color:var(--primary);">
+        ${ICONS.briefcase}
+      </div>
+      <div style="font-size:20px; font-weight:800; margin-bottom:8px;">Bạn muốn sử dụng JobConnect với vai trò nào?</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:30px;">Chọn vai trò phù hợp để bắt đầu trải nghiệm</div>
+    </div>
+    <div class="section" style="gap:14px; display:flex; flex-direction:column; flex:1;">
+      <div class="card" style="border:2px solid var(--primary); cursor:pointer;" data-action="selectRole" data-role="candidate">
+        <div class="row">
+          <div class="logo-tile" style="width:52px;height:52px;background:var(--primary-light); color:var(--primary);">${ICONS.user}</div>
+          <div style="flex:1;">
+            <div style="font-weight:800; font-size:15.5px;">Ứng viên</div>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">Tìm kiếm & ứng tuyển việc làm phù hợp</div>
+          </div>
+          ${ICONS.chevronR}
+        </div>
+      </div>
+      <div class="card" style="border:2px solid var(--border); cursor:pointer;" data-action="selectRole" data-role="recruiter">
+        <div class="row">
+          <div class="logo-tile" style="width:52px;height:52px;background:var(--secondary-light); color:var(--secondary);">${ICONS.building}</div>
+          <div style="flex:1;">
+            <div style="font-weight:800; font-size:15.5px;">Nhà tuyển dụng</div>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">Đăng tin & tìm kiếm ứng viên tiềm năng</div>
+          </div>
+          ${ICONS.chevronR}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenAuth(){
+  const isLogin = state.authMode==='login';
+  const isRecruiter = state.role==='recruiter';
+  return `<div class="screen">
+    <div class="header-plain">
+      <button class="icon-btn" data-action="back">${ICONS.back}</button>
+    </div>
+    <div class="section" style="padding-top:4px;">
+      <div style="font-size:22px; font-weight:800; margin-bottom:4px;">${isLogin?'Chào mừng trở lại':'Tạo tài khoản mới'}</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:22px;">${isRecruiter?'Dành cho Nhà tuyển dụng':'Dành cho Ứng viên'}</div>
+      <div class="tabs" style="padding:0; margin-bottom:22px;">
+        <button class="tab-item ${isLogin?'active':''}" style="flex:1; text-align:center;" data-action="setAuthMode" data-mode="login">Đăng nhập</button>
+        <button class="tab-item ${!isLogin?'active':''}" style="flex:1; text-align:center;" data-action="setAuthMode" data-mode="register">Đăng ký</button>
+      </div>
+      <form id="authForm">
+        ${!isLogin && isRecruiter ? `<div class="input-group">
+          <label class="input-label">Tên công ty</label>
+          <input class="input" id="authCompany" placeholder="VD: Tech Solutions VN">
+        </div>`:''}
+        ${!isLogin ? `<div class="input-group">
+          <label class="input-label">Họ và tên</label>
+          <input class="input" id="authName" placeholder="Nhập họ và tên">
+        </div>`:''}
+        <div class="input-group">
+          <label class="input-label">Email</label>
+          <input class="input" id="authEmail" type="email" placeholder="email@example.com">
+          <div class="error-text" id="authEmailErr" style="display:none;">Vui lòng nhập email hợp lệ</div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Mật khẩu</label>
+          <input class="input" id="authPass" type="password" placeholder="Tối thiểu 6 ký tự">
+          <div class="error-text" id="authPassErr" style="display:none;">Mật khẩu phải từ 6 ký tự</div>
+        </div>
+        ${isLogin?`<div style="text-align:right; margin-bottom:18px;"><span style="font-size:12.5px; color:var(--primary); font-weight:600; cursor:pointer;" data-action="forgotPassword">Quên mật khẩu?</span></div>`:'<div style="height:6px;"></div>'}
+        <button type="button" class="btn btn-primary btn-block" data-action="submitAuth">${isLogin?'Đăng nhập':'Đăng ký'}</button>
+      </form>
+      <div style="text-align:center; margin-top:18px; font-size:12.5px; color:var(--text-muted);">
+        ${isLogin?'Chưa có tài khoản?':'Đã có tài khoản?'}
+        <span style="color:var(--primary); font-weight:700; cursor:pointer;" data-action="setAuthMode" data-mode="${isLogin?'register':'login'}">${isLogin?'Đăng ký ngay':'Đăng nhập'}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   CANDIDATE: HOME
+============================================================ */
+function screenHome(){
+  const recommended = state.jobs.filter(j=>j.status==='active').slice(0,4);
+  const latest = state.jobs.filter(j=>j.status==='active').slice().sort((a,b)=>a.posted-b.posted);
+  const name = (state.user && state.user.name) || 'Nguyễn Văn A';
+  return `<div class="screen">
+    <div class="section" style="padding-bottom:8px; background:linear-gradient(180deg,#EEF3FF 0%, var(--bg) 100%);">
+      <div class="row-between">
+        <div>
+          <div style="font-size:12.5px; color:var(--text-muted);">Xin chào 👋</div>
+          <div style="font-size:17px; font-weight:800;">${name}</div>
+        </div>
+        <div class="row" style="gap:8px;">
+          <button class="icon-btn" style="width:42px;height:42px; background:#fff; position:relative; box-shadow:var(--shadow-card);" data-action="openChatList">
+            ${ICONS.chat}${candidateUnreadTotal()>0?`<span style="position:absolute; top:4px; right:5px; width:8px;height:8px;border-radius:50%; background:var(--danger);"></span>`:''}
+          </button>
+          <div class="avatar" style="width:42px;height:42px; background:var(--primary); cursor:pointer;" data-action="tab" data-screen="profile">${initials(name)}</div>
+        </div>
+      </div>
+      <div style="margin-top:18px; background:linear-gradient(135deg, var(--primary) 0%, #4A7CFF 55%, #2FBE7F 140%); border-radius:var(--radius-md); padding:28px 20px 24px; color:#fff; position:relative; overflow:hidden; text-align:center; box-shadow:0 10px 24px -8px rgba(36,87,232,0.45);">
+        <div style="position:absolute; top:-30px; right:-24px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.10);"></div>
+        <div style="position:absolute; bottom:-40px; left:-20px; width:100px; height:100px; border-radius:50%; background:rgba(255,255,255,0.08);"></div>
+        <div style="position:relative;">
+          <div style="width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; backdrop-filter:blur(4px); box-shadow:0 4px 14px rgba(0,0,0,0.12); transform:scale(1.25);">${ICONS.briefcase}</div>
+          <div style="font-size:21px; font-weight:800; letter-spacing:-0.02em;">JobConnect</div>
+          <div style="font-size:13px; opacity:.94; margin-top:6px; font-weight:600; letter-spacing:0.01em;">Nơi cơ hội tìm thấy bạn ✨</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px; padding:16px;">
+        <div class="row" style="align-items:flex-start; gap:12px;">
+          <div class="logo-tile" style="width:38px;height:38px; background:var(--secondary-light); color:var(--secondary); flex:0 0 auto;">${ICONS.spark}</div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:13.5px;">Hoàn thiện hồ sơ để được gợi ý việc tốt hơn</div>
+            <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:70%;"></div></div>
+            <div class="row-between" style="margin-top:8px;">
+              <span style="font-size:11.5px; color:var(--text-muted);">Hồ sơ hoàn thành <b style="color:var(--secondary);">70%</b></span>
+              <span class="link" style="font-size:12px; font-weight:700; color:var(--primary); cursor:pointer;" data-action="tab" data-screen="profile">Cập nhật ngay</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section" style="padding-top:14px;">
+      <div class="section-title">Việc làm đề xuất cho bạn <span class="link" data-action="tab" data-screen="search">Xem tất cả</span></div>
+      ${recommended.map(j=>JobCard(j)).join('')}
+      <div class="section-title" style="margin-top:6px;">Việc làm mới nhất <span class="link" data-action="tab" data-screen="search">Xem tất cả</span></div>
+      ${latest.slice(0,3).map(j=>JobCard(j)).join('')}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   CANDIDATE: SEARCH
+============================================================ */
+function screenSearch(){
+  const f = state.filters;
+  let results = state.jobs.filter(j=>j.status==='active');
+  if(f.q) results = results.filter(j=> (j.title+companyById(j.companyId).name).toLowerCase().includes(f.q.toLowerCase()));
+  if(f.category) results = results.filter(j=>j.category===f.category);
+  if(f.location) results = results.filter(j=>j.location.includes(f.location));
+  if(f.exp) results = results.filter(j=>j.exp===f.exp);
+  if(f.type) results = results.filter(j=>j.type===f.type);
+  const activeFilterCount = ['category','location','exp','type'].filter(k=>f[k]).length;
+  return `<div class="screen">
+    <div class="header-plain" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div style="font-size:18px; font-weight:800; margin-bottom:12px;">Tìm việc làm</div>
+      <div class="row" style="gap:8px;">
+        <div class="row" style="flex:1; background:var(--bg); border-radius:var(--radius-sm); padding:2px 4px 2px 12px;">
+          <span style="color:var(--text-faint);">${ICONS.search}</span>
+          <input class="input" style="border:none; background:transparent; padding:10px 8px;" placeholder="Vị trí, công ty..." value="${f.q}" oninput="onSearchInput(this.value)">
+        </div>
+        <button class="icon-btn" style="width:44px;height:44px; background:var(--bg); position:relative;" data-action="openFilter">
+          ${ICONS.filter}${activeFilterCount?`<span style="position:absolute; top:2px; right:2px; width:8px;height:8px;border-radius:50%; background:var(--primary);"></span>`:''}
+        </button>
+      </div>
+    </div>
+    <div class="tabs" style="padding:12px 16px 4px;">
+      <button class="chip ${!f.category?'active':''}" data-action="quickFilter" data-key="category" data-val="">Tất cả</button>
+      ${['IT phần mềm','Bán lẻ','Tài chính - Ngân hàng','Marketing','Kế toán - Kiểm toán','Ẩm thực - Dịch vụ'].map(c=>`<button class="chip ${f.category===c?'active':''}" data-action="quickFilter" data-key="category" data-val="${c}">${c}</button>`).join('')}
+    </div>
+    <div class="section" style="padding-top:6px;">
+      <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">${results.length} việc làm phù hợp</div>
+      ${results.length ? results.map(j=>JobCard(j)).join('') : `<div class="empty-state">${ICONS.search}<h3>Không tìm thấy việc làm</h3><p>Hãy thử điều chỉnh từ khóa hoặc bộ lọc tìm kiếm.</p></div>`}
+    </div>
+  </div>`;
+}
+function FilterSheetBody(){
+  const f = state.filters;
+  const opt = (key, label, values) => `<div style="margin-bottom:18px;">
+    <div class="input-label" style="margin-bottom:8px;">${label}</div>
+    <div class="tabs" style="padding:0; flex-wrap:wrap;">${values.map(v=>`<button class="chip ${f[key]===v?'active':''}" data-action="setFilter" data-key="${key}" data-val="${v}">${v}</button>`).join('')}</div>
+  </div>`;
+  return `<div class="sheet-header"><h3>Bộ lọc tìm kiếm</h3><button class="icon-btn" data-action="closeSheet">${ICONS.x}</button></div>
+    <div class="sheet-body">
+      ${opt('category','Ngành nghề', ['IT phần mềm','Bán lẻ','Tài chính - Ngân hàng','Marketing','Kế toán - Kiểm toán','Ẩm thực - Dịch vụ'])}
+      ${opt('location','Địa điểm', ['Quận 1','Quận 3','Quận 5','Quận 7','Quận 10','Bình Thạnh'])}
+      ${opt('exp','Kinh nghiệm', ['Không yêu cầu','Dưới 1 năm','1-2 năm','1-3 năm','2-3 năm','2-4 năm'])}
+      ${opt('type','Hình thức làm việc', ['Toàn thời gian','Ca linh hoạt'])}
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-ghost btn-block" data-action="clearFilters">Xóa lọc</button>
+      <button class="btn btn-primary btn-block" data-action="closeSheet">Áp dụng</button>
+    </div>`;
+}
+
+/* ============================================================
+   CANDIDATE: JOB DETAIL & APPLY FLOW
+============================================================ */
+function screenJobDetail(){
+  const job = jobById(state.params.id);
+  if(!job) return `<div class="section">Không tìm thấy tin tuyển dụng.</div>`;
+  const c = companyById(job.companyId);
+  const saved = state.savedJobIds.has(job.id);
+  const applied = state.applications.some(a=>a.jobId===job.id);
+  return `<div class="screen">
+    ${Header('Chi tiết việc làm')}
+    <div class="section">
+      <div class="row" style="align-items:flex-start;">
+        <div class="logo-tile" style="width:56px;height:56px;background:${colorFor(c.id)};font-size:18px;">${initials(c.name)}</div>
+        <div style="flex:1;">
+          <div style="font-size:17px; font-weight:800; line-height:1.3;">${job.title}</div>
+          <div style="font-size:13px; color:var(--primary); font-weight:600; margin-top:2px; cursor:pointer;" data-action="viewCompany" data-id="${c.id}">${c.name}</div>
+        </div>
+      </div>
+      <div class="row" style="gap:8px; margin-top:14px; flex-wrap:wrap;">
+        <span class="badge badge-blue">${job.category}</span>
+        <span class="badge badge-gray">${job.type}</span>
+        <span class="badge badge-gray">${job.exp}</span>
+      </div>
+      <div class="card" style="margin-top:16px; background:var(--primary-light); box-shadow:none;">
+        <div class="row-between">
+          <div><div style="font-size:11.5px; color:var(--text-muted);">Mức lương</div><div style="font-weight:800; color:var(--primary); font-size:15px;">${fmtSalary(job.salaryMin,job.salaryMax)}</div></div>
+          <div style="width:1px; height:30px; background:var(--border);"></div>
+          <div><div style="font-size:11.5px; color:var(--text-muted);">Địa điểm</div><div style="font-weight:700; font-size:13px;">${job.location.split(',')[0]}</div></div>
+          <div style="width:1px; height:30px; background:var(--border);"></div>
+          <div><div style="font-size:11.5px; color:var(--text-muted);">Đăng</div><div style="font-weight:700; font-size:13px;">${timeAgo(job.posted*24)}</div></div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:20px;">Mô tả công việc</div>
+      <div style="font-size:13.5px; line-height:1.6; color:var(--text);">${job.desc}</div>
+
+      <div class="section-title" style="margin-top:18px;">Yêu cầu ứng viên</div>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.9; color:var(--text);">
+        ${job.requirements.map(r=>`<li>${r}</li>`).join('')}
+      </ul>
+
+      <div class="section-title" style="margin-top:18px;">Quyền lợi</div>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.9; color:var(--text);">
+        ${job.benefits.map(r=>`<li>${r}</li>`).join('')}
+      </ul>
+
+      <div class="section-title" style="margin-top:18px;">Về công ty</div>
+      <div class="card" style="cursor:pointer;" data-action="viewCompany" data-id="${c.id}">
+        <div class="row">
+          <div class="logo-tile" style="width:42px;height:42px;background:${colorFor(c.id)};">${initials(c.name)}</div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:13.5px;">${c.name}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${c.industry} · ${c.size}</div>
+          </div>
+          ${ICONS.chevronR}
+        </div>
+      </div>
+      <div style="height:90px;"></div>
+    </div>
+    <div style="position:sticky; bottom:0; background:#fff; border-top:1px solid var(--border); padding:12px 16px; display:flex; gap:10px;">
+      <button class="icon-btn" style="width:46px;height:46px; background:var(--bg); color:${saved?'var(--primary)':'var(--text-muted)'};" data-action="toggleSave" data-id="${job.id}">${saved?ICONS.bookmarkFill:ICONS.bookmark}</button>
+      <button class="icon-btn" style="width:46px;height:46px; background:var(--bg);" data-action="shareJob" data-id="${job.id}">${ICONS.share}</button>
+      <button class="icon-btn" style="width:46px;height:46px; background:var(--bg);" data-action="openCandidateChat" data-id="${job.id}">${ICONS.chat}</button>
+      ${applied
+        ? `<button class="btn btn-block" style="flex:1; background:var(--secondary-light); color:var(--secondary);" disabled>${ICONS.check} Đã nộp hồ sơ</button>`
+        : `<button class="btn btn-primary btn-block" style="flex:1;" data-action="startApply" data-id="${job.id}">Ứng tuyển ngay</button>`}
+    </div>
+  </div>`;
+}
+
+function screenApply(){
+  const job = jobById(state.params.id);
+  const step = state.tempApply.step || 1;
+  const steps = ['Chọn CV','Thư giới thiệu','Xác nhận'];
+  const canContinue = step!==1 || getSelectedCvId()!=null;
+  return `<div class="screen">
+    ${Header('Ứng tuyển')}
+    <div class="section" style="padding-bottom:6px;">
+      <div style="font-size:13px; font-weight:700; margin-bottom:6px;">${job.title} · ${companyById(job.companyId).name}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${step/3*100}%;"></div></div>
+      <div class="row-between" style="margin-top:8px; font-size:11px; color:var(--text-muted); font-weight:600;">
+        ${steps.map((s,i)=>`<span style="color:${i+1<=step?'var(--primary)':'var(--text-faint)'};">${i+1}. ${s}</span>`).join('')}
+      </div>
+    </div>
+    <div class="section" style="padding-top:6px; flex:1;">
+      ${step===1?ApplyStep1():''}
+      ${step===2?ApplyStep2():''}
+      ${step===3?ApplyStep3(job):''}
+    </div>
+    <div style="position:sticky; bottom:0; background:#fff; border-top:1px solid var(--border); padding:12px 16px; display:flex; gap:10px;">
+      ${step>1?`<button class="btn btn-ghost" style="flex:1;" data-action="applyPrevStep">Quay lại</button>`:''}
+      <button class="btn btn-primary" style="flex:2;" data-action="${step<3?'applyNextStep':'submitApply'}" ${canContinue?'':'disabled'}>${step<3?'Tiếp tục':'Nộp hồ sơ'}</button>
+    </div>
+  </div>`;
+}
+function ApplyStep1(){
+  const sel = getSelectedCvId();
+  return `<div>
+    <div class="section-title">Chọn CV để ứng tuyển</div>
+    ${state.cvs.length ? state.cvs.map(cv=>`
+      <div class="card" style="margin-bottom:10px; cursor:pointer; border:2px solid ${sel===cv.id?'var(--primary)':'transparent'};" data-action="selectCv" data-id="${cv.id}">
+        <div class="row">
+          <div class="logo-tile" style="width:38px;height:38px;background:var(--primary-light); color:var(--primary);">${ICONS.doc}</div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:13.5px;">${cv.name}</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Cập nhật ${cv.updated}</div>
+          </div>
+          <div class="switch ${sel===cv.id?'on':''}"><div class="knob"></div></div>
+        </div>
+      </div>`).join('') : `<div class="empty-state" style="padding:30px 20px;">${ICONS.doc}<h3>Chưa có CV nào</h3><p>Vui lòng tải lên ít nhất một CV để tiếp tục ứng tuyển.</p></div>`}
+    <button class="btn btn-outline btn-block" data-action="goto" data-screen="cvManager">${ICONS.plus} Quản lý CV</button>
+  </div>`;
+}
+function ApplyStep2(){
+  return `<div>
+    <div class="section-title">Thư giới thiệu (không bắt buộc)</div>
+    <textarea class="input" id="coverLetterInput" placeholder="Giới thiệu ngắn gọn về bản thân và lý do bạn phù hợp với vị trí này..." style="min-height:180px;">${state.tempApply.cover||''}</textarea>
+  </div>`;
+}
+function ApplyStep3(job){
+  const cv = state.cvs.find(c=>c.id===getSelectedCvId());
+  return `<div>
+    <div class="section-title">Xác nhận thông tin</div>
+    <div class="card" style="margin-bottom:12px;">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Vị trí ứng tuyển</div>
+      <div style="font-weight:700; font-size:14px;">${job.title}</div>
+      <div style="font-size:12.5px; color:var(--text-muted);">${companyById(job.companyId).name}</div>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">CV đính kèm</div>
+      <div style="font-weight:700; font-size:13.5px;">${cv.name}</div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Thư giới thiệu</div>
+      <div style="font-size:13px; line-height:1.5;">${state.tempApply.cover ? state.tempApply.cover : '(Không có)'}</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   CANDIDATE: APPLICATIONS
+============================================================ */
+function screenApplications(){
+  const tab = state.params.tab || 'Tất cả';
+  const tabs = ['Tất cả','Đã nộp','Đang xem','Phỏng vấn','Từ chối'];
+  let list = state.applications.slice().reverse();
+  if(tab!=='Tất cả') list = list.filter(a=>a.status===tab);
+  return `<div class="screen">
+    <div class="header-plain" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div style="font-size:18px; font-weight:800;">Đơn ứng tuyển</div>
+    </div>
+    <div class="tabs" style="padding:14px 16px 6px;">
+      ${tabs.map(t=>`<button class="tab-item ${tab===t?'active':''}" data-action="appTab" data-tab="${t}">${t}</button>`).join('')}
+    </div>
+    <div class="section" style="padding-top:8px;">
+      ${list.length ? list.map(a=>ApplicationRow(a)).join('') : `<div class="empty-state">${ICONS.doc}<h3>Chưa có đơn ứng tuyển</h3><p>Hãy tìm việc làm phù hợp và ứng tuyển ngay.</p></div>`}
+    </div>
+  </div>`;
+}
+function ApplicationRow(a){
+  const job = jobById(a.jobId);
+  const c = companyById(job.companyId);
+  return `<div class="card" style="margin-bottom:12px; cursor:pointer;" data-action="openAppDetail" data-id="${a.id}">
+    <div class="row">
+      <div class="logo-tile" style="width:44px;height:44px;background:${colorFor(c.id)};">${initials(c.name)}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:14px;">${job.title}</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:1px;">${c.name}</div>
+        <div class="row-between" style="margin-top:8px;">
+          <span style="font-size:11px; color:var(--text-faint);">Nộp ngày ${a.appliedDate}</span>
+          ${statusBadge(a.status)}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function screenApplicationDetail(){
+  const a = appById(state.params.id);
+  if(!a) return `<div class="section">Không tìm thấy đơn ứng tuyển.</div>`;
+  const job = jobById(a.jobId);
+  const c = companyById(job.companyId);
+  const timeline = {
+    'Đã nộp':['Đã nộp'],
+    'Đang xem':['Đã nộp','Đang xem'],
+    'Phỏng vấn':['Đã nộp','Đang xem','Phỏng vấn'],
+    'Từ chối':['Đã nộp','Đang xem','Từ chối'],
+  }[a.status];
+  const allSteps = ['Đã nộp','Đang xem','Phỏng vấn'];
+  const canCancel = a.status!=='Từ chối';
+  return `<div class="screen">
+    ${Header('Chi tiết đơn ứng tuyển')}
+    <div class="section">
+      <div class="card">
+        <div class="row">
+          <div class="logo-tile" style="width:46px;height:46px;background:${colorFor(c.id)};">${initials(c.name)}</div>
+          <div style="flex:1;">
+            <div style="font-weight:800; font-size:15px;">${job.title}</div>
+            <div style="font-size:12.5px; color:var(--text-muted);">${c.name}</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="row-between"><span style="font-size:12.5px; color:var(--text-muted);">Ngày nộp</span><span style="font-size:12.5px; font-weight:700;">${a.appliedDate}</span></div>
+        <div class="row-between" style="margin-top:8px;"><span style="font-size:12.5px; color:var(--text-muted);">Trạng thái</span>${statusBadge(a.status)}</div>
+      </div>
+
+      <div class="section-title" style="margin-top:20px;">Trạng thái xử lý</div>
+      <div class="card">
+        ${ a.status==='Từ chối' ? `
+          <div class="row" style="gap:14px;">
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <div style="width:22px;height:22px;border-radius:50%; background:var(--danger); color:#fff; display:flex; align-items:center; justify-content:center;">${ICONS.x}</div>
+            </div>
+            <div><div style="font-weight:700; font-size:13.5px; color:var(--danger);">Rất tiếc, hồ sơ chưa phù hợp</div><div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Nhà tuyển dụng đã từ chối đơn ứng tuyển này.</div></div>
+          </div>`
+          : allSteps.map((s,i)=>{
+            const done = allSteps.indexOf(a.status) >= i;
+            return `<div class="row" style="gap:14px; ${i<allSteps.length-1?'margin-bottom:14px;':''}">
+              <div style="display:flex; flex-direction:column; align-items:center;">
+                <div style="width:22px;height:22px;border-radius:50%; background:${done?'var(--secondary)':'var(--border)'}; color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px;">${done?ICONS.check:''}</div>
+                ${i<allSteps.length-1?`<div style="width:2px; flex:1; min-height:18px; background:${done?'var(--secondary)':'var(--border)'};"></div>`:''}
+              </div>
+              <div><div style="font-weight:700; font-size:13.5px; color:${done?'var(--text)':'var(--text-faint)'};">${s}</div></div>
+            </div>`;
+          }).join('')
+        }
+      </div>
+
+      <div class="section-title" style="margin-top:20px;">Thông tin đã nộp</div>
+      <div class="card" style="margin-bottom:10px;"><div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">CV</div><div style="font-weight:700; font-size:13.5px;">${a.cv}</div></div>
+      <div class="card"><div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Thư giới thiệu</div><div style="font-size:13px; line-height:1.5;">${a.cover||'(Không có)'}</div></div>
+
+      <button class="btn btn-outline btn-block" style="margin-top:22px;" data-action="openCandidateChat" data-id="${a.jobId}">${ICONS.chat} Nhắn tin với nhà tuyển dụng</button>
+      ${canCancel ? `<button class="btn btn-danger-outline btn-block" style="margin-top:10px;" data-action="cancelApp" data-id="${a.id}">Hủy ứng tuyển</button>` : ''}
+      <div style="height:14px;"></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   NOTIFICATIONS (shared, role-aware)
+============================================================ */
+function screenNotifications(){
+  const role = state.role;
+  const list = state.notifications.filter(n=>n.role===role).slice().reverse();
+  return `<div class="screen">
+    <div class="header-plain" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div class="row-between">
+        <div style="font-size:18px; font-weight:800;">Thông báo</div>
+        ${list.some(n=>!n.read)?`<span class="link" style="font-size:12.5px; font-weight:700; color:var(--primary); cursor:pointer;" data-action="markAllRead">Đánh dấu đã đọc</span>`:''}
+      </div>
+    </div>
+    <div>
+      ${list.length ? list.map(n=>`
+        <div class="list-row" style="align-items:flex-start; background:${n.read?'#fff':'var(--primary-light)'};" data-action="openNotif" data-id="${n.id}">
+          <div class="logo-tile" style="width:38px;height:38px; background:${n.read?'var(--bg)':'var(--primary)'}; color:${n.read?'var(--text-muted)':'#fff'}; flex:0 0 auto;">${ICONS.bell}</div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:13.5px;">${n.title}</div>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px; line-height:1.4;">${n.msg}</div>
+            <div style="font-size:11px; color:var(--text-faint); margin-top:6px;">${n.time}</div>
+          </div>
+          ${!n.read?`<div style="width:8px;height:8px;border-radius:50%; background:var(--primary); margin-top:6px;"></div>`:''}
+        </div>`).join('')
+        : `<div class="empty-state">${ICONS.bell}<h3>Không có thông báo</h3><p>Các thông báo mới sẽ hiển thị tại đây.</p></div>`}
+    </div>
+  </div>`;
+}
+function screenRNotifications(){ return screenNotifications(); }
+
+/* ============================================================
+   CANDIDATE: PROFILE & SETTINGS
+============================================================ */
+function screenProfile(){
+  const u = state.user || {name:'Nguyễn Văn A', email:'nguyenvana@email.com', title:'Business Analyst', phone:'0901 234 567', skills:['Business Analysis','SQL','BPMN','Excel'], exp:'2 năm kinh nghiệm'};
+  const savedCount = state.savedJobIds.size;
+  const appCount = state.applications.length;
+  return `<div class="screen">
+    <div class="section" style="text-align:center; padding-top:26px; background:#fff; border-bottom:1px solid var(--border);">
+      <div class="avatar" style="width:74px;height:74px; margin:0 auto 10px; background:var(--primary); font-size:24px;">${initials(u.name)}</div>
+      <div style="font-size:17px; font-weight:800;">${u.name}</div>
+      <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">${u.title} · ${u.exp}</div>
+      <button class="btn btn-outline btn-sm" style="margin:14px auto 4px;" data-action="goto" data-screen="editProfile">${ICONS.edit} Chỉnh sửa hồ sơ</button>
+    </div>
+    <div class="section" style="padding-top:16px;">
+      <div class="row" style="gap:10px;">
+        <div class="card" style="flex:1; text-align:center; cursor:pointer;" data-action="tab" data-screen="applications">
+          <div style="font-size:19px; font-weight:800; color:var(--primary);">${appCount}</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Đã ứng tuyển</div>
+        </div>
+        <div class="card" style="flex:1; text-align:center; cursor:pointer;" data-action="tab" data-screen="search">
+          <div style="font-size:19px; font-weight:800; color:var(--secondary);">${savedCount}</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Đã lưu</div>
+        </div>
+        <div class="card" style="flex:1; text-align:center;">
+          <div style="font-size:19px; font-weight:800; color:var(--warning);">6</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">NTD đã xem</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:20px;">Kỹ năng</div>
+      <div class="row" style="gap:6px; flex-wrap:wrap;">${(u.skills||[]).map(s=>`<span class="badge badge-blue">${s}</span>`).join('')}</div>
+
+      <div class="section-title" style="margin-top:20px;">Hồ sơ & CV</div>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div class="list-row" data-action="goto" data-screen="cvManager"><div style="flex:1; font-size:13.5px; font-weight:600;">Quản lý CV</div>${ICONS.chevronR}</div>
+        <div class="list-row" data-action="mockUploadCv"><div style="flex:1; font-size:13.5px; font-weight:600;">Tải lên CV mới</div>${ICONS.upload}</div>
+      </div>
+
+      <div class="section-title" style="margin-top:16px;">Cài đặt</div>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div class="list-row" data-action="goto" data-screen="notifSettings"><div style="color:var(--text-muted);">${ICONS.bell}</div><div style="flex:1; font-size:13.5px; font-weight:600;">Cài đặt thông báo</div>${ICONS.chevronR}</div>
+        <div class="list-row" data-action="goto" data-screen="privacy"><div style="color:var(--text-muted);">${ICONS.lock}</div><div style="flex:1; font-size:13.5px; font-weight:600;">Quyền riêng tư</div>${ICONS.chevronR}</div>
+        <div class="list-row" data-action="goto" data-screen="help"><div style="color:var(--text-muted);">${ICONS.help}</div><div style="flex:1; font-size:13.5px; font-weight:600;">Trợ giúp & Hỗ trợ</div>${ICONS.chevronR}</div>
+      </div>
+      <button class="btn btn-block" style="margin-top:18px; background:var(--danger-light); color:var(--danger);" data-action="openLogoutSheet">${ICONS.logout} Đăng xuất</button>
+      <div style="height:6px;"></div>
+    </div>
+  </div>`;
+}
+
+function screenEditProfile(){
+  const u = state.user || {name:'Nguyễn Văn A', email:'nguyenvana@email.com', title:'Business Analyst', phone:'0901 234 567', skills:['Business Analysis','SQL','BPMN','Excel']};
+  return `<div class="screen">
+    ${Header('Chỉnh sửa hồ sơ')}
+    <div class="section">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div class="avatar" style="width:74px;height:74px; margin:0 auto 8px; background:var(--primary); font-size:24px;">${initials(u.name)}</div>
+        <span class="link" style="font-size:12.5px; color:var(--primary); font-weight:700; cursor:pointer;" data-action="mockUploadAvatar">Đổi ảnh đại diện</span>
+      </div>
+      <div class="input-group"><label class="input-label">Họ và tên</label><input class="input" id="epName" value="${u.name}"></div>
+      <div class="input-group"><label class="input-label">Chức danh mong muốn</label><input class="input" id="epTitle" value="${u.title}"></div>
+      <div class="input-group"><label class="input-label">Email</label><input class="input" id="epEmail" value="${u.email}"></div>
+      <div class="input-group"><label class="input-label">Số điện thoại</label><input class="input" id="epPhone" value="${u.phone}"></div>
+      <div class="input-group"><label class="input-label">Kỹ năng (phân cách bởi dấu phẩy)</label><textarea class="input" id="epSkills" style="min-height:70px;">${(u.skills||[]).join(', ')}</textarea></div>
+      <button class="btn btn-primary btn-block" data-action="saveProfile">Lưu thay đổi</button>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+
+function screenCvManager(){
+  return `<div class="screen">
+    ${Header('Quản lý CV', {right:`<button class="icon-btn" data-action="mockUploadCv">${ICONS.plus}</button>`})}
+    <div class="section">
+      ${state.cvs.map(cv=>`
+        <div class="card" style="margin-bottom:12px;">
+          <div class="row">
+            <div class="logo-tile" style="width:42px;height:42px;background:var(--primary-light); color:var(--primary);">${ICONS.doc}</div>
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:13.5px;">${cv.name}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">Cập nhật ${cv.updated}</div>
+              ${cv.primary?`<span class="badge badge-green" style="margin-top:6px;">CV chính</span>`:''}
+            </div>
+          </div>
+          <div class="row" style="gap:8px; margin-top:12px;">
+            ${!cv.primary?`<button class="btn btn-outline btn-sm" style="flex:1;" data-action="setPrimaryCv" data-id="${cv.id}">Đặt làm CV chính</button>`:`<button class="btn btn-ghost btn-sm" style="flex:1;" disabled>Đang dùng</button>`}
+            <button class="btn btn-danger-outline btn-sm" data-action="deleteCv" data-id="${cv.id}">${ICONS.x}</button>
+          </div>
+        </div>`).join('')}
+      <button class="btn btn-outline btn-block" data-action="mockUploadCv">${ICONS.upload} Tải lên CV mới (mock)</button>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+
+function screenNotifSettings(isRecruiter){
+  return `<div class="screen">
+    ${Header('Cài đặt thông báo')}
+    <div class="section">
+      <div class="card" style="padding:0; overflow:hidden;">
+        ${switchRow('Thông báo trong ứng dụng','app')}
+        ${switchRow('Thông báo qua Email','email')}
+        ${switchRow('Thông báo qua SMS','sms')}
+      </div>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:14px; line-height:1.5;">Bạn có thể thay đổi cách JobConnect gửi thông báo về ${isRecruiter?'ứng viên mới, tin nhắn và trạng thái tin tuyển dụng':'kết quả ứng tuyển, lịch phỏng vấn và việc làm gợi ý'}.</div>
+    </div>
+  </div>`;
+}
+
+function screenPrivacy(isRecruiter){
+  return `<div class="screen">
+    ${Header('Quyền riêng tư')}
+    <div class="section">
+      <div class="card" style="padding:0; overflow:hidden;">
+        ${switchRow(isRecruiter?'Hiển thị công ty công khai':'Hiển thị hồ sơ công khai','profilePublic', isRecruiter?'Ứng viên có thể tìm thấy trang công ty của bạn':'Nhà tuyển dụng có thể tìm thấy hồ sơ của bạn khi tìm kiếm')}
+        ${switchRow('Hiển thị thông tin liên hệ','showContact','Số điện thoại & email hiển thị với nhà tuyển dụng đã xem hồ sơ')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenHelp(isRecruiter){
+  const faqs = isRecruiter ? [
+    ['Làm sao để đăng tin tuyển dụng?','Vào tab "Tin tuyển dụng" → chọn "Đăng tin" → điền thông tin theo 4 bước và xác nhận đăng.'],
+    ['Làm sao để xem ứng viên đã ứng tuyển?','Vào chi tiết tin tuyển dụng → "Xem ứng viên" để thấy danh sách và trạng thái từng người.'],
+    ['Gói VIP có lợi ích gì?','Gói VIP giúp tin tuyển dụng nổi bật hơn và mở khóa tính năng gợi ý ứng viên bằng AI.'],
+  ] : [
+    ['Làm sao để ứng tuyển việc làm?','Mở chi tiết việc làm → nhấn "Ứng tuyển ngay" → chọn CV → viết thư giới thiệu (không bắt buộc) → xác nhận.'],
+    ['Làm sao để hủy đơn ứng tuyển?','Vào "Ứng tuyển" → chọn đơn cần hủy → nhấn "Hủy ứng tuyển" và xác nhận.'],
+    ['Tôi có thể lưu việc làm để xem sau không?','Có, nhấn biểu tượng bookmark trên thẻ việc làm hoặc trang chi tiết để lưu lại.'],
+  ];
+  return `<div class="screen">
+    ${Header('Trợ giúp & Hỗ trợ')}
+    <div class="section">
+      <div class="section-title">Câu hỏi thường gặp</div>
+      ${faqs.map(([q,a])=>`<div class="card" style="margin-bottom:10px;"><div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">${q}</div><div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${a}</div></div>`).join('')}
+      <div class="section-title" style="margin-top:16px;">Cần thêm hỗ trợ?</div>
+      <div class="input-group"><textarea class="input" id="supportMsg" placeholder="Mô tả vấn đề bạn đang gặp phải..."></textarea></div>
+      <button class="btn btn-primary btn-block" data-action="sendSupport">Gửi yêu cầu hỗ trợ</button>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+
+function screenCompanyView(){
+  const c = companyById(state.params.id);
+  const jobs = state.jobs.filter(j=>j.companyId===c.id && j.status==='active');
+  const myApp = state.applications.find(a=>jobById(a.jobId).companyId===c.id);
+  const repJobId = myApp ? myApp.jobId : (state.jobs.find(j=>j.companyId===c.id)||{}).id;
+  return `<div class="screen">
+    ${Header('Công ty', {right: repJobId ? `<button class="icon-btn" data-action="openCandidateChat" data-id="${repJobId}">${ICONS.chat}</button>` : ''})}
+    <div class="section" style="text-align:center; padding-top:22px;">
+      <div class="logo-tile" style="width:64px;height:64px; margin:0 auto 10px; background:${colorFor(c.id)}; font-size:20px;">${initials(c.name)}</div>
+      <div style="font-size:16px; font-weight:800;">${c.name}</div>
+      <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">${c.industry} · ${c.size}</div>
+    </div>
+    <div class="section" style="padding-top:6px;">
+      <div class="card"><div style="font-size:13.5px; line-height:1.6;">${c.desc}</div>
+        <div class="divider"></div>
+        <div class="row-between"><span style="font-size:12px; color:var(--text-muted);">Website</span><span style="font-size:12.5px; font-weight:600; color:var(--primary);">${c.website}</span></div>
+      </div>
+      <div class="section-title" style="margin-top:18px;">Việc làm đang tuyển (${jobs.length})</div>
+      ${jobs.map(j=>JobCard(j)).join('') || `<div class="empty-state">${ICONS.briefcase}<h3>Chưa có tin tuyển dụng</h3></div>`}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RECRUITER: HOME
+============================================================ */
+function screenRHome(){
+  const co = myCompany();
+  const myJobs = state.jobs.filter(j=>j.companyId===co.id);
+  const active = myJobs.filter(j=>j.status==='active').length;
+  const newCands = myJobs.reduce((s,j)=> s+(state.candidatesByJob[j.id]||[]).filter(c=>c.status==='Mới').length, 0);
+  const views = myJobs.reduce((s,j)=>s+j.views,0);
+  return `<div class="screen">
+    <div class="section" style="padding-bottom:8px; background:linear-gradient(180deg,#EEF3FF 0%, var(--bg) 100%);">
+      <div class="row-between">
+        <div>
+          <div style="font-size:12.5px; color:var(--text-muted);">Xin chào 👋</div>
+          <div style="font-size:17px; font-weight:800;">${co.name}</div>
+        </div>
+        <div class="logo-tile" style="width:42px;height:42px; background:var(--secondary); cursor:pointer;" data-action="tab" data-screen="r_company">${initials(co.name)}</div>
+      </div>
+      <div class="row" style="gap:10px; margin-top:16px;">
+        <div class="card" style="flex:1; text-align:center;"><div style="font-size:19px; font-weight:800; color:var(--primary);">${active}</div><div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Tin đang đăng</div></div>
+        <div class="card" style="flex:1; text-align:center;"><div style="font-size:19px; font-weight:800; color:var(--secondary);">${newCands}</div><div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Ứng viên mới</div></div>
+        <div class="card" style="flex:1; text-align:center;"><div style="font-size:19px; font-weight:800; color:var(--warning);">${views}</div><div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Lượt xem</div></div>
+      </div>
+    </div>
+    <div class="section" style="padding-top:14px;">
+      <button class="btn btn-primary btn-block" data-action="goto" data-screen="r_createJob">${ICONS.plus} Đăng tin tuyển dụng mới</button>
+      <div class="section-title" style="margin-top:18px;">Tin tuyển dụng của bạn <span class="link" data-action="tab" data-screen="r_jobs">Xem tất cả</span></div>
+      ${myJobs.slice(0,4).map(j=>RJobCard(j)).join('')}
+    </div>
+  </div>`;
+}
+
+function RJobCard(job){
+  const cands = state.candidatesByJob[job.id]||[];
+  return `<div class="card" style="margin-bottom:12px; cursor:pointer;" data-action="openRJob" data-id="${job.id}">
+    <div class="row-between" style="align-items:flex-start;">
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:14px;">${job.title}</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${job.location.split(',')[0]} · ${fmtSalary(job.salaryMin,job.salaryMax)}</div>
+      </div>
+      ${statusBadge(job.status)}
+    </div>
+    <div class="row" style="gap:16px; margin-top:12px;">
+      <span style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:4px;">${ICONS.people} ${cands.length} ứng viên</span>
+      <span style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:4px;">${ICONS.eye} ${job.views} lượt xem</span>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RECRUITER: JOB LIST
+============================================================ */
+function screenRJobs(){
+  const co = myCompany();
+  const tab = state.params.tab || 'Tất cả';
+  const tabs = ['Tất cả','Đang tuyển','Tạm dừng','Đã đóng'];
+  const statusMap = {'Đang tuyển':'active','Tạm dừng':'paused','Đã đóng':'closed'};
+  let list = state.jobs.filter(j=>j.companyId===co.id);
+  if(tab!=='Tất cả') list = list.filter(j=>j.status===statusMap[tab]);
+  return `<div class="screen">
+    <div class="header-plain" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div class="row-between">
+        <div style="font-size:18px; font-weight:800;">Tin tuyển dụng</div>
+        <button class="icon-btn" style="background:var(--primary); color:#fff;" data-action="goto" data-screen="r_createJob">${ICONS.plus}</button>
+      </div>
+    </div>
+    <div class="tabs" style="padding:14px 16px 6px;">
+      ${tabs.map(t=>`<button class="tab-item ${tab===t?'active':''}" data-action="rJobTab" data-tab="${t}">${t}</button>`).join('')}
+    </div>
+    <div class="section" style="padding-top:8px;">
+      ${list.length ? list.map(j=>RJobCardActions(j)).join('') : `<div class="empty-state">${ICONS.briefcase}<h3>Chưa có tin tuyển dụng</h3><p>Đăng tin đầu tiên để bắt đầu tuyển dụng.</p></div>`}
+    </div>
+  </div>`;
+}
+function RJobCardActions(job){
+  const cands = state.candidatesByJob[job.id]||[];
+  return `<div class="card" style="margin-bottom:12px;">
+    <div class="row-between" style="align-items:flex-start; cursor:pointer;" data-action="openRJob" data-id="${job.id}">
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:14px;">${job.title}</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${job.location.split(',')[0]} · ${fmtSalary(job.salaryMin,job.salaryMax)}</div>
+      </div>
+      ${statusBadge(job.status)}
+    </div>
+    <div class="row" style="gap:16px; margin-top:10px;">
+      <span style="font-size:11.5px; color:var(--text-muted);">${cands.length} ứng viên</span>
+      <span style="font-size:11.5px; color:var(--text-muted);">${job.views} lượt xem</span>
+    </div>
+    <div class="row" style="gap:8px; margin-top:12px;">
+      <button class="btn btn-ghost btn-sm" style="flex:1;" data-action="openRJob" data-id="${job.id}">Xem chi tiết</button>
+      <button class="icon-btn" style="width:38px;height:38px; background:var(--bg);" data-action="openJobActions" data-id="${job.id}">${ICONS.settings}</button>
+    </div>
+  </div>`;
+}
+function JobActionsSheetBody(){
+  const job = jobById(state.sheet.params.id);
+  const actions = [];
+  actions.push(['edit','Chỉnh sửa tin']);
+  if(job.status==='active') actions.push(['pause','Tạm dừng tin']);
+  if(job.status==='paused') actions.push(['reopen','Mở lại tin']);
+  if(job.status!=='closed') actions.push(['close','Đóng tin']);
+  actions.push(['extend','Gia hạn tin']);
+  actions.push(['candidates','Xem ứng viên']);
+  return `<div class="sheet-header"><h3>${job.title}</h3><button class="icon-btn" data-action="closeSheet">${ICONS.x}</button></div>
+    <div class="sheet-body" style="padding:8px 0 16px;">
+      ${actions.map(([k,l])=>`<div class="list-row" data-action="jobAction" data-key="${k}" data-id="${job.id}"><div style="flex:1; font-size:13.5px; font-weight:600;">${l}</div>${ICONS.chevronR}</div>`).join('')}
+    </div>`;
+}
+
+/* ============================================================
+   RECRUITER: CREATE JOB (multi-step)
+============================================================ */
+function screenRCreateJob(){
+  const step = state.tempJob.step || 1;
+  const steps = ['Thông tin cơ bản','Mô tả & yêu cầu','Lương/Địa điểm','Xem trước'];
+  return `<div class="screen">
+    ${Header('Đăng tin tuyển dụng')}
+    <div class="section" style="padding-bottom:6px;">
+      <div class="progress-track"><div class="progress-fill" style="width:${step/4*100}%;"></div></div>
+      <div style="font-size:11.5px; color:var(--text-muted); margin-top:8px; font-weight:600;">Bước ${step}/4 · ${steps[step-1]}</div>
+    </div>
+    <div class="section" style="padding-top:6px; flex:1;">
+      ${step===1?CreateJobStep1():''}
+      ${step===2?CreateJobStep2():''}
+      ${step===3?CreateJobStep3():''}
+      ${step===4?CreateJobStep4():''}
+    </div>
+    <div style="position:sticky; bottom:0; background:#fff; border-top:1px solid var(--border); padding:12px 16px; display:flex; gap:10px;">
+      ${step>1?`<button class="btn btn-ghost" style="flex:1;" data-action="jobPrevStep">Quay lại</button>`:''}
+      <button class="btn btn-primary" style="flex:2;" data-action="${step<4?'jobNextStep':'submitJobPost'}">${step<4?'Tiếp tục':'Đăng tin'}</button>
+    </div>
+  </div>`;
+}
+function CreateJobStep1(){
+  const t = state.tempJob;
+  return `<div>
+    <div class="input-group"><label class="input-label">Tên vị trí tuyển dụng</label><input class="input" id="cjTitle" placeholder="VD: Business Analyst" value="${t.title||''}"></div>
+    <div class="input-group"><label class="input-label">Ngành nghề</label>
+      <select class="input" id="cjCategory">
+        ${['IT phần mềm','Bán lẻ','Tài chính - Ngân hàng','Marketing','Kế toán - Kiểm toán','Ẩm thực - Dịch vụ'].map(c=>`<option ${t.category===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="input-group"><label class="input-label">Hình thức làm việc</label>
+      <select class="input" id="cjType">
+        ${['Toàn thời gian','Bán thời gian','Ca linh hoạt'].map(c=>`<option ${t.type===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="input-group"><label class="input-label">Kinh nghiệm yêu cầu</label>
+      <select class="input" id="cjExp">
+        ${['Không yêu cầu','Dưới 1 năm','1-2 năm','1-3 năm','2-4 năm','Trên 5 năm'].map(c=>`<option ${t.exp===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+    </div>
+  </div>`;
+}
+function CreateJobStep2(){
+  const t = state.tempJob;
+  return `<div>
+    <div class="input-group"><label class="input-label">Mô tả công việc</label><textarea class="input" id="cjDesc" style="min-height:100px;" placeholder="Mô tả chi tiết công việc...">${t.desc||''}</textarea></div>
+    <div class="input-group"><label class="input-label">Yêu cầu ứng viên (mỗi dòng 1 ý)</label><textarea class="input" id="cjReq" style="min-height:90px;" placeholder="VD:\nTốt nghiệp đại học\n2 năm kinh nghiệm">${(t.requirements||[]).join('\n')}</textarea></div>
+    <div class="input-group"><label class="input-label">Quyền lợi (mỗi dòng 1 ý)</label><textarea class="input" id="cjBenefit" style="min-height:90px;" placeholder="VD:\nBảo hiểm sức khỏe\nThưởng tháng 13">${(t.benefits||[]).join('\n')}</textarea></div>
+  </div>`;
+}
+function CreateJobStep3(){
+  const t = state.tempJob;
+  return `<div>
+    <div class="row" style="gap:10px;">
+      <div class="input-group" style="flex:1;"><label class="input-label">Lương tối thiểu (triệu)</label><input class="input" id="cjSalaryMin" type="number" value="${t.salaryMin||''}"></div>
+      <div class="input-group" style="flex:1;"><label class="input-label">Lương tối đa (triệu)</label><input class="input" id="cjSalaryMax" type="number" value="${t.salaryMax||''}"></div>
+    </div>
+    <div class="input-group"><label class="input-label">Địa điểm làm việc</label><input class="input" id="cjLocation" placeholder="VD: Quận 1, TP.HCM" value="${t.location||''}"></div>
+  </div>`;
+}
+function CreateJobStep4(){
+  const t = state.tempJob;
+  return `<div>
+    <div class="section-title">Xem trước tin tuyển dụng</div>
+    <div class="card">
+      <div class="row">
+        <div class="logo-tile" style="width:46px;height:46px;background:var(--secondary);">${initials(myCompany().name)}</div>
+        <div><div style="font-weight:800; font-size:15px;">${t.title||'(Chưa có tiêu đề)'}</div><div style="font-size:12.5px; color:var(--text-muted);">${myCompany().name}</div></div>
+      </div>
+      <div class="row" style="gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <span class="badge badge-blue">${t.category||'-'}</span><span class="badge badge-gray">${t.type||'-'}</span><span class="badge badge-gray">${t.exp||'-'}</span>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:13px;"><b>Lương:</b> ${t.salaryMin&&t.salaryMax?fmtSalary(t.salaryMin,t.salaryMax):'-'}</div>
+      <div style="font-size:13px; margin-top:4px;"><b>Địa điểm:</b> ${t.location||'-'}</div>
+      <div style="font-size:13px; margin-top:8px; line-height:1.5;">${t.desc||''}</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RECRUITER: JOB DETAIL
+============================================================ */
+function screenRJobDetail(){
+  const job = jobById(state.params.id);
+  if(!job) return `<div class="section">Không tìm thấy tin.</div>`;
+  const cands = state.candidatesByJob[job.id]||[];
+  return `<div class="screen">
+    ${Header('Chi tiết tin tuyển dụng', {right:`<button class="icon-btn" data-action="openJobActions" data-id="${job.id}">${ICONS.settings}</button>`})}
+    <div class="section">
+      <div class="row-between" style="align-items:flex-start;">
+        <div><div style="font-size:17px; font-weight:800;">${job.title}</div><div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">${job.location}</div></div>
+        ${statusBadge(job.status)}
+      </div>
+      <div class="row" style="gap:10px; margin-top:14px;">
+        <div class="card" style="flex:1; text-align:center;"><div style="font-weight:800; color:var(--primary);">${cands.length}</div><div style="font-size:10.5px; color:var(--text-muted);">Ứng viên</div></div>
+        <div class="card" style="flex:1; text-align:center;"><div style="font-weight:800; color:var(--secondary);">${job.views}</div><div style="font-size:10.5px; color:var(--text-muted);">Lượt xem</div></div>
+        <div class="card" style="flex:1; text-align:center;"><div style="font-weight:800; color:var(--warning);">${timeAgo(job.posted*24)}</div><div style="font-size:10.5px; color:var(--text-muted);">Đăng</div></div>
+      </div>
+      <div class="section-title" style="margin-top:18px;">Mô tả công việc</div>
+      <div style="font-size:13.5px; line-height:1.6;">${job.desc}</div>
+      <div class="section-title" style="margin-top:16px;">Yêu cầu</div>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.8;">${job.requirements.map(r=>`<li>${r}</li>`).join('')}</ul>
+      <div class="section-title" style="margin-top:16px;">Quyền lợi</div>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.8;">${job.benefits.map(r=>`<li>${r}</li>`).join('')}</ul>
+      <div class="row" style="gap:10px; margin-top:22px;">
+        <button class="btn btn-outline btn-block" data-action="jobAction" data-key="edit" data-id="${job.id}">Chỉnh sửa</button>
+        <button class="btn btn-primary btn-block" data-action="openRCandidates" data-id="${job.id}">Xem ứng viên</button>
+      </div>
+      <button class="btn btn-block" style="margin-top:10px; background:var(--secondary-light); color:var(--secondary);" data-action="openAiMatching" data-id="${job.id}">${ICONS.spark} Gợi ý ứng viên AI</button>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RECRUITER: CANDIDATES ROOT (choose job) & CRM LIST
+============================================================ */
+function screenRCandidatesRoot(){
+  const co = myCompany();
+  const myJobs = state.jobs.filter(j=>j.companyId===co.id);
+  return `<div class="screen">
+    <div class="header-plain" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div style="font-size:18px; font-weight:800;">Ứng viên theo tin tuyển dụng</div>
+    </div>
+    <div class="section">
+      ${myJobs.map(j=>{
+        const cands = state.candidatesByJob[j.id]||[];
+        const newCount = cands.filter(c=>c.status==='Mới').length;
+        return `<div class="card" style="margin-bottom:12px; cursor:pointer;" data-action="openRCandidates" data-id="${j.id}">
+          <div class="row-between">
+            <div><div style="font-weight:700; font-size:14px;">${j.title}</div><div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${cands.length} ứng viên${newCount?` · ${newCount} mới`:''}</div></div>
+            ${ICONS.chevronR}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function screenRCandidates(){
+  const job = jobById(state.params.jobId);
+  if(!job) return `<div class="section">Không tìm thấy tin.</div>`;
+  const tab = state.params.tab || 'Tất cả';
+  const tabs = ['Tất cả','Mới','Sàng lọc','Phỏng vấn','Offer','Từ chối'];
+  let list = state.candidatesByJob[job.id]||[];
+  if(tab!=='Tất cả') list = list.filter(c=>c.status===tab);
+  return `<div class="screen">
+    ${Header(job.title, {right:`<button class="icon-btn" data-action="exportCandidates">${ICONS.download}</button>`})}
+    <div class="tabs" style="padding:12px 16px 6px;">
+      ${tabs.map(t=>`<button class="tab-item ${tab===t?'active':''}" data-action="rCandTab" data-tab="${t}" data-jobid="${job.id}">${t}</button>`).join('')}
+    </div>
+    <div class="section" style="padding-top:8px;">
+      ${list.length ? list.map(c=>CandidateCard(c)).join('') : `<div class="empty-state">${ICONS.people}<h3>Chưa có ứng viên</h3><p>Ứng viên phù hợp sẽ xuất hiện tại đây.</p></div>`}
+    </div>
+  </div>`;
+}
+
+function screenRCandidateProfile(){
+  const c = candById(state.params.id);
+  if(!c) return `<div class="section">Không tìm thấy ứng viên.</div>`;
+  const job = jobById(c.jobId);
+  return `<div class="screen">
+    ${Header('Hồ sơ ứng viên')}
+    <div class="section" style="text-align:center; padding-top:16px;">
+      <div class="avatar" style="width:70px;height:70px; margin:0 auto 10px; background:${c.color}; font-size:22px;">${initials(c.name)}</div>
+      <div style="font-size:16px; font-weight:800;">${c.name}</div>
+      <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">${c.position} · ${c.exp}</div>
+      <div class="row" style="justify-content:center; gap:8px; margin-top:10px;">
+        <span class="badge badge-green" style="background:var(--secondary-light);">${ICONS.spark} ${c.match}% phù hợp</span>
+        ${statusBadge(c.status)}
+      </div>
+    </div>
+    <div class="section" style="padding-top:6px;">
+      <div class="card">
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Ứng tuyển vị trí</div>
+        <div style="font-weight:700; font-size:13.5px;">${job.title}</div>
+        <div style="font-size:11.5px; color:var(--text-faint); margin-top:2px;">Nộp ngày ${c.appliedDate}</div>
+      </div>
+      <div class="section-title" style="margin-top:16px;">Kỹ năng</div>
+      <div class="row" style="gap:6px; flex-wrap:wrap;">${c.skills.map(s=>`<span class="badge badge-blue">${s}</span>`).join('')}</div>
+      ${c.tags.length?`<div class="section-title" style="margin-top:16px;">Ghi chú / Nhãn</div><div class="row" style="gap:6px; flex-wrap:wrap;">${c.tags.map(t=>`<span class="badge badge-amber">${ICONS.tag} ${t}</span>`).join('')}</div>`:''}
+      <div class="section-title" style="margin-top:16px;">CV ứng viên</div>
+      <div class="card"><div class="row"><div class="logo-tile" style="width:38px;height:38px;background:var(--primary-light); color:var(--primary);">${ICONS.doc}</div><div style="flex:1;"><div style="font-weight:700; font-size:13px;">CV_${c.name.replace(/\s/g,'_')}.pdf</div></div><button class="icon-btn" style="background:var(--bg);" data-action="viewCvMock">${ICONS.eye}</button></div></div>
+
+      <div class="section-title" style="margin-top:18px;">Cập nhật trạng thái</div>
+      <button class="btn btn-outline btn-block" data-action="openStatusChange" data-id="${c.id}">${statusBadge(c.status)} <span style="margin-left:6px;">Thay đổi trạng thái</span></button>
+
+      <div class="row" style="gap:8px; margin-top:16px;">
+        <button class="btn btn-ghost btn-block" data-action="toggleStar" data-id="${c.id}">${c.starred?ICONS.starFill:ICONS.star} ${c.starred?'Bỏ gắn sao':'Gắn sao'}</button>
+        <button class="btn btn-ghost btn-block" data-action="addTag" data-id="${c.id}">${ICONS.tag} Gắn nhãn</button>
+      </div>
+      <div class="row" style="gap:8px; margin-top:10px;">
+        <button class="btn btn-outline btn-block" data-action="openChat" data-id="${c.id}">${ICONS.chat} Nhắn tin</button>
+        <button class="btn btn-primary btn-block" data-action="inviteCandidate" data-id="${c.id}">Mời phỏng vấn</button>
+      </div>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+function StatusChangeSheetBody(){
+  const c = candById(state.sheet.params.id);
+  const statuses = ['Mới','Sàng lọc','Phỏng vấn','Offer','Từ chối'];
+  return `<div class="sheet-header"><h3>Thay đổi trạng thái</h3><button class="icon-btn" data-action="closeSheet">${ICONS.x}</button></div>
+    <div class="sheet-body" style="padding:8px 0 16px;">
+      ${statuses.map(s=>`<div class="list-row" data-action="setCandStatus" data-id="${c.id}" data-status="${s}">
+        <div style="flex:1; font-size:13.5px; font-weight:600;">${s}</div>
+        ${c.status===s?ICONS.check:''}
+      </div>`).join('')}
+    </div>`;
+}
+
+function screenRAiMatching(){
+  const job = jobById(state.params.id);
+  const all = state.jobs.flatMap(j=>state.candidatesByJob[j.id]||[]);
+  const suggested = all.filter(c=>c.jobId!==job.id).sort((a,b)=>b.match-a.match).slice(0,5);
+  return `<div class="screen">
+    ${Header('Gợi ý ứng viên AI')}
+    <div class="section" style="padding-top:14px;">
+      <div class="card" style="background:var(--secondary-light); box-shadow:none;">
+        <div class="row"><div style="color:var(--secondary);">${ICONS.spark}</div><div style="font-size:12.5px; color:var(--text); flex:1;">Dựa trên mô tả công việc <b>${job.title}</b>, đây là các ứng viên tiềm năng từ toàn hệ thống (mock).</div></div>
+      </div>
+      <div style="margin-top:14px;">
+        ${suggested.map(c=>CandidateCard(c)).join('')}
+      </div>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RECRUITER: COMPANY / VIP / PAYMENT
+============================================================ */
+function screenRCompany(){
+  const co = myCompany();
+  const myJobs = state.jobs.filter(j=>j.companyId===co.id);
+  return `<div class="screen">
+    <div class="section" style="text-align:center; padding-top:26px; background:#fff; border-bottom:1px solid var(--border);">
+      <div class="logo-tile" style="width:74px;height:74px; margin:0 auto 10px; background:var(--secondary); font-size:22px;">${initials(co.name)}</div>
+      <div class="row" style="justify-content:center; gap:6px;">
+        <div style="font-size:17px; font-weight:800;">${co.name}</div>
+        ${co.vip?`<span class="badge badge-amber">${ICONS.crown} VIP</span>`:''}
+      </div>
+      <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">${co.industry} · ${co.size}</div>
+      <button class="btn btn-outline btn-sm" style="margin:14px auto 4px;" data-action="goto" data-screen="r_editCompany">${ICONS.edit} Chỉnh sửa công ty</button>
+    </div>
+    <div class="section" style="padding-top:16px;">
+      <div class="row" style="gap:10px;">
+        <div class="card" style="flex:1; text-align:center; cursor:pointer;" data-action="tab" data-screen="r_jobs"><div style="font-size:19px; font-weight:800; color:var(--primary);">${myJobs.length}</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Tin tuyển dụng</div></div>
+        <div class="card" style="flex:1; text-align:center;"><div style="font-size:19px; font-weight:800; color:var(--secondary);">${myJobs.reduce((s,j)=>s+j.applicants,0)}</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Tổng ứng viên</div></div>
+      </div>
+      <div class="card" style="margin-top:16px; background:linear-gradient(120deg,#DB8B12 0%, #F2B84B 100%); color:#fff;">
+        <div class="row"><div>${ICONS.crown}</div><div style="flex:1;"><div style="font-weight:800; font-size:14.5px;">${co.vip?'Bạn đang dùng gói VIP':'Nâng cấp gói VIP'}</div><div style="font-size:11.5px; opacity:.9; margin-top:2px;">Tin tuyển dụng nổi bật hơn, nhiều lượt xem hơn</div></div></div>
+        <button class="btn btn-sm" style="background:#fff; color:var(--warning); margin-top:10px;" data-action="goto" data-screen="r_vip">${co.vip?'Quản lý gói':'Xem các gói VIP'}</button>
+      </div>
+      <div class="section-title" style="margin-top:18px;">Cài đặt</div>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div class="list-row" data-action="goto" data-screen="r_notifSettings"><div style="color:var(--text-muted);">${ICONS.bell}</div><div style="flex:1; font-size:13.5px; font-weight:600;">Cài đặt thông báo</div>${ICONS.chevronR}</div>
+        <div class="list-row" data-action="goto" data-screen="r_privacy"><div style="color:var(--text-muted);">${ICONS.lock}</div><div style="flex:1; font-size:13.5px; font-weight:600;">Quyền riêng tư</div>${ICONS.chevronR}</div>
+        <div class="list-row" data-action="goto" data-screen="r_help"><div style="color:var(--text-muted);">${ICONS.help}</div><div style="flex:1; font-size:13.5px; font-weight:600;">Trợ giúp & Hỗ trợ</div>${ICONS.chevronR}</div>
+      </div>
+      <button class="btn btn-block" style="margin-top:18px; background:var(--danger-light); color:var(--danger);" data-action="openLogoutSheet">${ICONS.logout} Đăng xuất</button>
+      <div style="height:6px;"></div>
+    </div>
+  </div>`;
+}
+
+function screenREditCompany(){
+  const co = myCompany();
+  return `<div class="screen">
+    ${Header('Chỉnh sửa công ty')}
+    <div class="section">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div class="logo-tile" style="width:74px;height:74px; margin:0 auto 8px; background:var(--secondary); font-size:22px;">${initials(co.name)}</div>
+        <span class="link" style="font-size:12.5px; color:var(--primary); font-weight:700; cursor:pointer;" data-action="mockUploadAvatar">Đổi logo công ty</span>
+      </div>
+      <div class="input-group"><label class="input-label">Tên công ty</label><input class="input" id="ecName" value="${co.name}"></div>
+      <div class="input-group"><label class="input-label">Ngành nghề</label><input class="input" id="ecIndustry" value="${co.industry}"></div>
+      <div class="input-group"><label class="input-label">Quy mô</label><input class="input" id="ecSize" value="${co.size}"></div>
+      <div class="input-group"><label class="input-label">Website</label><input class="input" id="ecWebsite" value="${co.website}"></div>
+      <div class="input-group"><label class="input-label">Giới thiệu công ty</label><textarea class="input" id="ecDesc" style="min-height:100px;">${co.desc}</textarea></div>
+      <button class="btn btn-primary btn-block" data-action="saveCompany">Lưu thay đổi</button>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+
+function screenRVip(){
+  const co = myCompany();
+  const packages = [
+    {id:'basic', name:'Cơ bản', price:'499.000đ/tháng', features:['3 tin tuyển dụng nổi bật','Xem 50 hồ sơ ứng viên/tháng','Hỗ trợ email']},
+    {id:'pro', name:'Chuyên nghiệp', price:'1.299.000đ/tháng', features:['10 tin tuyển dụng nổi bật','Xem không giới hạn hồ sơ','Gợi ý ứng viên AI','Hỗ trợ ưu tiên 24/7'], highlight:true},
+    {id:'enterprise', name:'Doanh nghiệp', price:'Liên hệ', features:['Không giới hạn tin đăng','Quản lý đa chi nhánh','Chăm sóc khách hàng riêng']},
+  ];
+  return `<div class="screen">
+    ${Header('Gói dịch vụ VIP')}
+    <div class="section">
+      ${co.vip?`<div class="card" style="background:var(--secondary-light); margin-bottom:14px;"><div class="row"><div style="color:var(--secondary);">${ICONS.check}</div><div style="font-size:13px;">Bạn đang sử dụng gói <b>${co.vipPlan||'Cơ bản'}</b>.</div></div></div>`:''}
+      ${packages.map(p=>`
+        <div class="card" style="margin-bottom:14px; ${p.highlight?'border:2px solid var(--warning);':''}">
+          ${p.highlight?`<span class="badge badge-amber" style="margin-bottom:8px;">Phổ biến nhất</span>`:''}
+          <div style="font-size:15px; font-weight:800;">Gói ${p.name}</div>
+          <div style="font-size:17px; font-weight:800; color:var(--primary); margin-top:4px;">${p.price}</div>
+          <ul style="margin:10px 0 0; padding-left:18px; font-size:12.5px; line-height:1.8; color:var(--text-muted);">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul>
+          <button class="btn ${p.highlight?'btn-primary':'btn-outline'} btn-block" style="margin-top:12px;" data-action="buyVip" data-plan="${p.name}">Chọn gói này</button>
+        </div>`).join('')}
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+
+function screenRPayment(){
+  const plan = state.params.plan || 'Cơ bản';
+  return `<div class="screen">
+    ${Header('Thanh toán (mock)')}
+    <div class="section">
+      <div class="card">
+        <div class="row-between"><span style="font-size:13px; color:var(--text-muted);">Gói dịch vụ</span><span style="font-weight:700; font-size:13.5px;">Gói ${plan}</span></div>
+        <div class="divider"></div>
+        <div class="row-between"><span style="font-size:13px; color:var(--text-muted);">Phương thức</span><span style="font-weight:700; font-size:13.5px;">Thẻ ngân hàng (mock)</span></div>
+      </div>
+      <div class="section-title" style="margin-top:18px;">Thông tin thẻ (mock)</div>
+      <div class="input-group"><label class="input-label">Số thẻ</label><input class="input" placeholder="4242 4242 4242 4242" value="4242 4242 4242 4242" readonly></div>
+      <div class="row" style="gap:10px;">
+        <div class="input-group" style="flex:1;"><label class="input-label">Hết hạn</label><input class="input" value="12/28" readonly></div>
+        <div class="input-group" style="flex:1;"><label class="input-label">CVV</label><input class="input" value="123" readonly></div>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:8px;" data-action="confirmPayment" data-plan="${plan}">Xác nhận thanh toán</button>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   CHAT & INTERVIEW SCHEDULE (shared)
+============================================================ */
+function screenChat(){
+  const c = candById(state.params.id);
+  const convKey = c.isMe ? c.jobId : c.id;
+  const msgs = state.chatMessages[convKey] || (state.chatMessages[convKey] = [
+    {from:'candidate', text:`Chào anh/chị, em là ${c.name}, rất vui được kết nối!`, time:'09:12'},
+  ]);
+  return `<div class="screen" style="background:var(--bg);">
+    <div class="header">
+      <button class="icon-btn" data-action="back">${ICONS.back}</button>
+      <div class="row" style="flex:1;">
+        <div class="avatar" style="width:32px;height:32px; background:${c.color}; font-size:12px;">${initials(c.name)}</div>
+        <div style="font-weight:700; font-size:14px;">${c.name}</div>
+      </div>
+    </div>
+    <div class="section" style="flex:1; display:flex; flex-direction:column; gap:10px;" id="chatBody">
+      ${ChatBubbles(msgs, 'recruiter')}
+    </div>
+    <div style="position:sticky; bottom:0; background:#fff; border-top:1px solid var(--border); padding:10px 12px; display:flex; gap:8px;">
+      <input class="input" id="chatInput" placeholder="Nhập tin nhắn..." style="flex:1;">
+      <button class="icon-btn" style="width:44px;height:44px; background:var(--primary); color:#fff;" data-action="sendChat" data-id="${c.id}">${ICONS.send}</button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   CANDIDATE: MESSAGES (Tin nhắn)
+============================================================ */
+function screenCandidateChatList(){
+  const convs = candidateConversations();
+  return `<div class="screen">
+    ${Header('Tin nhắn')}
+    <div>
+      ${convs.length ? convs.map(cv=>`
+        <div class="list-row" style="align-items:flex-start; background:${cv.unread?'var(--primary-light)':'#fff'};" data-action="openCandidateChat" data-id="${cv.jobId}">
+          <div class="logo-tile" style="width:44px;height:44px; background:${colorFor(cv.co.id)}; flex:0 0 auto;">${initials(cv.co.name)}</div>
+          <div style="flex:1; min-width:0;">
+            <div class="row-between">
+              <div style="font-weight:700; font-size:13.5px;">${cv.co.name}</div>
+              <span style="font-size:11px; color:var(--text-faint);">${cv.last.time}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${cv.job.title}</div>
+            <div style="font-size:12.5px; color:${cv.unread?'var(--text)':'var(--text-muted)'}; font-weight:${cv.unread?'700':'400'}; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cv.last.text}</div>
+          </div>
+          ${cv.unread?`<div style="width:9px;height:9px;border-radius:50%; background:var(--primary); margin-top:6px; flex:0 0 auto;"></div>`:''}
+        </div>`).join('')
+        : `<div class="empty-state">${ICONS.chat}<h3>Chưa có cuộc trò chuyện</h3><p>Nhắn tin với nhà tuyển dụng từ trang chi tiết việc làm hoặc đơn ứng tuyển.</p></div>`}
+    </div>
+  </div>`;
+}
+
+function screenCandidateChatDetail(){
+  const jobId = state.params.jobId;
+  const job = jobById(jobId); const co = companyById(job.companyId);
+  const msgs = ensureConversation(jobId);
+  return `<div class="screen" style="background:var(--bg);">
+    <div class="header">
+      <button class="icon-btn" data-action="back">${ICONS.back}</button>
+      <div class="row" style="flex:1;">
+        <div class="logo-tile" style="width:32px;height:32px; background:${colorFor(co.id)}; font-size:12px;">${initials(co.name)}</div>
+        <div>
+          <div style="font-weight:700; font-size:13.5px; line-height:1.2;">${co.name}</div>
+          <div style="font-size:11px; color:var(--text-muted);">${job.title}</div>
+        </div>
+      </div>
+    </div>
+    <div class="section" style="flex:1; display:flex; flex-direction:column; gap:10px;" id="chatBody">
+      ${ChatBubbles(msgs, 'candidate')}
+    </div>
+    <div style="position:sticky; bottom:0; background:#fff; border-top:1px solid var(--border); padding:10px 12px; display:flex; gap:8px;">
+      <input class="input" id="chatInput" placeholder="Nhập tin nhắn..." style="flex:1;">
+      <button class="icon-btn" style="width:44px;height:44px; background:var(--primary); color:#fff;" data-action="sendCandidateChat" data-id="${jobId}">${ICONS.send}</button>
+    </div>
+  </div>`;
+}
+
+function screenInterviewSchedule(){
+  const c = candById(state.params.id);
+  return `<div class="screen">
+    ${Header('Mời phỏng vấn')}
+    <div class="section">
+      <div class="card">
+        <div class="row"><div class="avatar" style="width:40px;height:40px; background:${c.color};">${initials(c.name)}</div><div><div style="font-weight:700; font-size:13.5px;">${c.name}</div><div style="font-size:11.5px; color:var(--text-muted);">${c.position}</div></div></div>
+      </div>
+      <div class="input-group" style="margin-top:16px;"><label class="input-label">Ngày phỏng vấn</label><input class="input" id="ivDate" type="date" value="2026-08-25"></div>
+      <div class="input-group"><label class="input-label">Giờ phỏng vấn</label><input class="input" id="ivTime" type="time" value="09:00"></div>
+      <div class="input-group"><label class="input-label">Hình thức</label>
+        <select class="input" id="ivType"><option>Phỏng vấn trực tiếp</option><option>Phỏng vấn online</option></select>
+      </div>
+      <div class="input-group"><label class="input-label">Ghi chú</label><textarea class="input" id="ivNote" placeholder="VD: Mang theo CV bản cứng..."></textarea></div>
+      <button class="btn btn-primary btn-block" data-action="confirmInvite" data-id="${c.id}">Gửi lời mời phỏng vấn</button>
+      <div style="height:10px;"></div>
+    </div>
+  </div>`;
+}
+function CvSelectSheetBody(){ return `<div class="sheet-header"><h3>Chọn CV</h3><button class="icon-btn" data-action="closeSheet">${ICONS.x}</button></div><div class="sheet-body">${ApplyStep1()}</div>`; }
+
+/* ============================================================
+   ACTION HANDLERS
+============================================================ */
+function onSearchInput(v){ state.filters.q = v; render(); document.getElementById('viewport').scrollTop=0; const inp=document.querySelector('#viewport input[oninput]'); if(inp){ inp.focus(); inp.setSelectionRange(v.length, v.length);} }
+
+function handleAction(action, ds, el){
+  switch(action){
+    case 'back': goBack(); break;
+    case 'tab': switchTab(ds.screen); break;
+    case 'goto': navigate(ds.screen); break;
+    case 'skipSplash': switchTab('role'); break;
+
+    case 'selectRole':
+      state.role = ds.role;
+      state.authMode = 'login';
+      navigate('auth');
+      break;
+    case 'setAuthMode': state.authMode = ds.mode; render(); break;
+    case 'forgotPassword': showToast('Đã gửi hướng dẫn đặt lại mật khẩu qua email (mock).'); break;
+    case 'submitAuth': submitAuth(); break;
+
+    // ---- Candidate: jobs ----
+    case 'openJob': navigate('jobDetail', {id: ds.id}); break;
+    case 'toggleSave': {
+      if(state.savedJobIds.has(ds.id)){ state.savedJobIds.delete(ds.id); showToast('Đã bỏ lưu tin tuyển dụng'); }
+      else { state.savedJobIds.add(ds.id); showToast('Đã lưu tin tuyển dụng', 'success'); }
+      render();
+      break;
+    }
+    case 'shareJob': showToast('Đã sao chép liên kết chia sẻ (mock)'); break;
+    case 'viewCompany': navigate('companyView', {id: ds.id}); break;
+
+    case 'openFilter': openSheet('filter'); break;
+    case 'quickFilter': state.filters[ds.key] = state.filters[ds.key]===ds.val? '': ds.val; render(); break;
+    case 'setFilter': state.filters[ds.key] = state.filters[ds.key]===ds.val ? '' : ds.val; render(); break;
+    case 'clearFilters': state.filters = {q:state.filters.q, category:'',location:'',salary:'',exp:'',type:''}; render(); break;
+
+    // ---- Apply flow ----
+    case 'startApply': state.tempApply = {step:1, jobId: ds.id}; navigate('apply', {id: ds.id}); break;
+    case 'selectCv': state.tempApply.cvId = ds.id; render(); break;
+    case 'applyNextStep': {
+      const step = state.tempApply.step||1;
+      if(step===1 && getSelectedCvId()==null){ showToast('Vui lòng chọn một CV để tiếp tục', 'error'); return; }
+      if(step===2){
+        const ta = document.getElementById('coverLetterInput');
+        if(ta) state.tempApply.cover = ta.value;
+      }
+      state.tempApply.step = step+1;
+      render(); scrollTop();
+      break;
+    }
+    case 'applyPrevStep': state.tempApply.step = Math.max(1,(state.tempApply.step||1)-1); render(); scrollTop(); break;
+    case 'submitApply': {
+      const jobId = state.tempApply.jobId;
+      const selId = getSelectedCvId();
+      if(selId==null){ showToast('Vui lòng chọn một CV để ứng tuyển', 'error'); return; }
+      const cv = state.cvs.find(c=>c.id===selId);
+      const id = 'ap'+(state.applications.length+1)+Date.now()%1000;
+      state.applications.push({id, jobId, status:'Đã nộp', appliedDate: new Date().toLocaleDateString('vi-VN'), cv: cv.name, cover: state.tempApply.cover||''});
+      const job = jobById(jobId); job.applicants = (job.applicants||0)+1;
+      ensureMyCandidateEntry(jobId);
+      state.tempApply = {};
+      openModal('applySuccess', {appId:id});
+      break;
+    }
+    case 'closeApplySuccess': { const id = state.modal.params.appId; closeModal(); state.stack=[]; navigate('applications',{},{replace:true}); state.screen='applicationDetail'; state.params={id}; state.stack=[{screen:'applications',params:{}}]; render(); break; }
+
+    // ---- Applications ----
+    case 'appTab': navigate('applications', {tab: ds.tab}, {replace:true}); break;
+    case 'openAppDetail': navigate('applicationDetail', {id: ds.id}); break;
+    case 'cancelApp': openSheet('confirmCancel', {id: ds.id}); break;
+    case 'confirmCancelApp': {
+      const id = state.sheet.params.id;
+      state.applications = state.applications.filter(a=>a.id!==id);
+      closeSheet();
+      showToast('Đã hủy đơn ứng tuyển', 'success');
+      switchTab('applications');
+      break;
+    }
+
+    // ---- Notifications ----
+    case 'openNotif': {
+      const n = state.notifications.find(x=>x.id===ds.id);
+      if(n){ n.read = true; navigate(n.target.screen, n.target.params||{}); }
+      break;
+    }
+    case 'markAllRead': state.notifications.forEach(n=>{ if(n.role===state.role) n.read=true; }); render(); break;
+
+    // ---- Profile / settings (shared) ----
+    case 'mockUploadCv': {
+      const idx = state.cvs.length+1;
+      state.cvs.push({id:'cv'+Date.now(), name:`CV_Upload_${idx}.pdf`, updated: new Date().toLocaleDateString('vi-VN'), primary:false});
+      showToast('Đã tải lên CV (mock)', 'success'); render();
+      break;
+    }
+    case 'mockUploadAvatar': showToast('Đã cập nhật ảnh (mock)', 'success'); break;
+    case 'setPrimaryCv': state.cvs.forEach(c=>c.primary=(c.id===ds.id)); showToast('Đã đặt làm CV chính', 'success'); render(); break;
+    case 'deleteCv': openSheet('confirmDelCv', {id: ds.id}); break;
+    case 'confirmDelCv': {
+      const id = state.sheet.params.id;
+      state.cvs = state.cvs.filter(c=>c.id!==id);
+      closeSheet(); showToast('Đã xóa CV', 'success');
+      break;
+    }
+    case 'saveProfile': {
+      const name = document.getElementById('epName').value.trim() || 'Nguyễn Văn A';
+      state.user = {
+        name, title: document.getElementById('epTitle').value,
+        email: document.getElementById('epEmail').value, phone: document.getElementById('epPhone').value,
+        skills: document.getElementById('epSkills').value.split(',').map(s=>s.trim()).filter(Boolean),
+        exp: (state.user&&state.user.exp) || '2 năm kinh nghiệm',
+      };
+      showToast('Đã lưu hồ sơ', 'success');
+      switchTab('profile');
+      break;
+    }
+    case 'sendSupport': {
+      const box = document.getElementById('supportMsg');
+      if(box && !box.value.trim()){ showToast('Vui lòng nhập nội dung', 'error'); break; }
+      showToast('Đã gửi yêu cầu hỗ trợ', 'success');
+      if(box) box.value='';
+      break;
+    }
+    case 'toggleSetting': {
+      if(ds.key in state.notifSettings) state.notifSettings[ds.key] = !state.notifSettings[ds.key];
+      else if(ds.key in state.privacySettings) state.privacySettings[ds.key] = !state.privacySettings[ds.key];
+      render();
+      break;
+    }
+    case 'openLogoutSheet': openSheet('confirmLogout'); break;
+    case 'confirmLogout': {
+      closeSheet();
+      state.role=null; state.user=null; state.stack=[]; state.screen='role'; state.params={};
+      showToast('Đã đăng xuất', 'success');
+      render();
+      break;
+    }
+
+    // ---- Sheets/modals generic ----
+    case 'closeSheet': closeSheet(); break;
+    case 'closeSheetBg': closeSheet(); break;
+    case 'closeModalBg': closeModal(); break;
+    case 'closeJobPostSuccess': closeModal(); navigate('r_jobDetail', {id: state.tempJob._newId}, {replace:true}); break;
+    case 'closePaymentSuccess': closeModal(); switchTab('r_company'); break;
+    case 'closeInterviewSuccess': closeModal(); goBack(); break;
+
+    // ---- Recruiter: jobs ----
+    case 'openRJob': navigate('r_jobDetail', {id: ds.id}); break;
+    case 'openJobActions': openSheet('jobActions', {id: ds.id}); break;
+    case 'rJobTab': navigate('r_jobs', {tab: ds.tab}, {replace:true}); break;
+    case 'jobAction': {
+      const job = jobById(ds.id);
+      closeSheet();
+      if(ds.key==='edit'){
+        state.tempJob = {step:1, editId: job.id, title:job.title, category:job.category, type:job.type, exp:job.exp, desc:job.desc, requirements:job.requirements.slice(), benefits:job.benefits.slice(), salaryMin:job.salaryMin, salaryMax:job.salaryMax, location:job.location};
+        navigate('r_createJob');
+      } else if(ds.key==='pause'){ job.status='paused'; showToast('Đã tạm dừng tin tuyển dụng','success'); render(); }
+      else if(ds.key==='reopen'){ job.status='active'; showToast('Đã mở lại tin tuyển dụng','success'); render(); }
+      else if(ds.key==='close'){ job.status='closed'; showToast('Đã đóng tin tuyển dụng','success'); render(); }
+      else if(ds.key==='extend'){ job.posted=0; showToast('Đã gia hạn tin thêm 30 ngày','success'); render(); }
+      else if(ds.key==='candidates'){ navigate('r_candidates', {jobId: job.id}); }
+      break;
+    }
+    case 'openAiMatching': navigate('r_aiMatching', {id: ds.id}); break;
+    case 'exportCandidates': showToast('Đã xuất danh sách ứng viên (mock Excel/PDF)', 'success'); break;
+
+    // ---- Create job ----
+    case 'jobNextStep': {
+      const t = state.tempJob;
+      const step = t.step||1;
+      if(step===1){ t.title=val('cjTitle'); t.category=val('cjCategory'); t.type=val('cjType'); t.exp=val('cjExp'); if(!t.title){ showToast('Vui lòng nhập tên vị trí','error'); return; } }
+      if(step===2){ t.desc=val('cjDesc'); t.requirements=val('cjReq').split('\n').filter(Boolean); t.benefits=val('cjBenefit').split('\n').filter(Boolean); }
+      if(step===3){ t.salaryMin=val('cjSalaryMin'); t.salaryMax=val('cjSalaryMax'); t.location=val('cjLocation'); if(!t.location){ showToast('Vui lòng nhập địa điểm','error'); return; } }
+      t.step = step+1; render(); scrollTop();
+      break;
+    }
+    case 'jobPrevStep': state.tempJob.step = Math.max(1,(state.tempJob.step||1)-1); render(); scrollTop(); break;
+    case 'submitJobPost': {
+      const t = state.tempJob;
+      const co = myCompany();
+      if(t.editId){
+        const job = jobById(t.editId);
+        Object.assign(job, {title:t.title, category:t.category, type:t.type, exp:t.exp, desc:t.desc, requirements:t.requirements, benefits:t.benefits, salaryMin:Number(t.salaryMin)||job.salaryMin, salaryMax:Number(t.salaryMax)||job.salaryMax, location:t.location});
+        state.tempJob = {_newId: job.id};
+        showToast('Đã cập nhật tin tuyển dụng', 'success');
+        openModal('jobPostSuccess');
+      } else {
+        const id = 'j'+(state.jobs.length+1)+Date.now()%1000;
+        state.jobs.push({id, title:t.title, companyId:co.id, location:t.location, salaryMin:Number(t.salaryMin)||0, salaryMax:Number(t.salaryMax)||0, type:t.type, exp:t.exp, category:t.category, posted:0, desc:t.desc, requirements:t.requirements||[], benefits:t.benefits||[], status:'active', applicants:0, views:0});
+        state.candidatesByJob[id] = [];
+        state.tempJob = {_newId: id};
+        openModal('jobPostSuccess');
+      }
+      break;
+    }
+
+    // ---- Candidates CRM ----
+    case 'openRCandidates': navigate('r_candidates', {jobId: ds.id}); break;
+    case 'rCandTab': navigate('r_candidates', {jobId: ds.jobid, tab: ds.tab}, {replace:true}); break;
+    case 'openCandidate': navigate('r_candidateProfile', {id: ds.id}); break;
+    case 'toggleStar': { const c = candById(ds.id); c.starred = !c.starred; showToast(c.starred?'Đã gắn sao ứng viên':'Đã bỏ gắn sao', 'success'); render(); break; }
+    case 'addTag': {
+      const c = candById(ds.id);
+      const tag = 'Tiềm năng';
+      if(c.tags.includes(tag)) c.tags = c.tags.filter(t=>t!==tag); else c.tags.push(tag);
+      showToast(c.tags.includes(tag)?'Đã gắn nhãn "Tiềm năng"':'Đã bỏ nhãn', 'success');
+      render();
+      break;
+    }
+    case 'openStatusChange': openSheet('statusChange', {id: ds.id}); break;
+    case 'setCandStatus': {
+      const c = candById(ds.id);
+      c.status = ds.status;
+      closeSheet();
+      showToast(`Đã cập nhật trạng thái: ${ds.status}`, 'success');
+      render();
+      break;
+    }
+    case 'viewCvMock': showToast('Đang mở CV ứng viên (mock)'); break;
+    case 'inviteCandidate': navigate('r_interviewSchedule', {id: ds.id}); break;
+    case 'confirmInvite': {
+      const c = candById(ds.id);
+      c.status = 'Phỏng vấn';
+      const date = val('ivDate'), time = val('ivTime'), type = val('ivType');
+      state.interviews.push({candId:c.id, date, time, type});
+      openModal('interviewSuccess', {name: c.name});
+      break;
+    }
+    case 'openChat': navigate('chat', {id: ds.id}); break;
+    case 'sendChat': {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if(!text) break;
+      const c = candById(ds.id);
+      const convKey = c.isMe ? c.jobId : c.id;
+      state.chatMessages[convKey].push({from:'recruiter', text, time: new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})});
+      inp.value='';
+      if(c.isMe) state.chatUnreadCandidate[c.jobId] = true;
+      render();
+      if(!c.isMe){
+        // Mock auto-reply only for NPC (non-logged-in) candidates in the recruiter's CRM
+        setTimeout(()=>{
+          if(state.screen==='chat' && state.params.id===c.id){
+            state.chatMessages[convKey].push({from:'candidate', text:'Dạ em cảm ơn, em sẽ phản hồi sớm ạ!', time: new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})});
+            render();
+          }
+        }, 900);
+      }
+      break;
+    }
+
+    // ---- Candidate: Messages ----
+    case 'openChatList': navigate('candidateChatList'); break;
+    case 'openCandidateChat': {
+      ensureConversation(ds.id);
+      delete state.chatUnreadCandidate[ds.id];
+      navigate('candidateChatDetail', {jobId: ds.id});
+      break;
+    }
+    case 'sendCandidateChat': {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if(!text) break;
+      const jobId = ds.id;
+      const msgs = ensureConversation(jobId);
+      msgs.push({from:'candidate', text, time: new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})});
+      inp.value='';
+      render();
+      setTimeout(()=>{
+        msgs.push({from:'recruiter', text:'Cảm ơn bạn, nhà tuyển dụng sẽ phản hồi sớm nhất có thể!', time: new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})});
+        if(state.screen==='candidateChatDetail' && state.params.jobId===jobId){
+          render();
+        } else {
+          state.chatUnreadCandidate[jobId] = true;
+        }
+      }, 900);
+      break;
+    }
+
+    // ---- Company / VIP / Payment ----
+    case 'saveCompany': {
+      const co = myCompany();
+      co.name = val('ecName')||co.name; co.industry = val('ecIndustry'); co.size = val('ecSize'); co.website = val('ecWebsite'); co.desc = val('ecDesc');
+      showToast('Đã lưu thông tin công ty', 'success');
+      switchTab('r_company');
+      break;
+    }
+    case 'buyVip': navigate('r_payment', {plan: ds.plan}); break;
+    case 'confirmPayment': {
+      const co = myCompany();
+      co.vip = true; co.vipPlan = ds.plan;
+      openModal('paymentSuccess');
+      break;
+    }
+
+    default: break;
+  }
+}
+function val(id){ const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function submitAuth(){
+  const isLogin = state.authMode==='login';
+  const email = val('authEmail'), pass = val('authPass');
+  let ok = true;
+  const emailOk = /^\S+@\S+\.\S+$/.test(email);
+  document.getElementById('authEmailErr').style.display = emailOk? 'none':'block';
+  document.getElementById('authEmail').classList.toggle('input-error', !emailOk);
+  if(!emailOk) ok=false;
+  const passOk = pass.length>=6;
+  document.getElementById('authPassErr').style.display = passOk? 'none':'block';
+  document.getElementById('authPass').classList.toggle('input-error', !passOk);
+  if(!passOk) ok=false;
+  if(!ok) return;
+  const name = !isLogin ? (val('authName')||'Người dùng mới') : (state.role==='candidate'?'Nguyễn Văn A':'Quản trị viên');
+  state.user = {name, email, title:'Business Analyst', phone:'0901 234 567', skills:['Business Analysis','SQL','BPMN','Excel'], exp:'2 năm kinh nghiệm'};
+  if(state.role==='recruiter' && !isLogin){
+    const companyName = val('authCompany') || 'Công ty của tôi';
+    myCompany().name = companyName;
+  }
+  showToast(isLogin?'Đăng nhập thành công':'Đăng ký thành công', 'success');
+  switchTab(state.role==='candidate' ? 'home' : 'r_home');
+}
+
+/* ============================================================
+   EVENT DELEGATION & INIT
+============================================================ */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.getAttribute('data-action');
+  const ds = el.dataset;
+  handleAction(action, ds, el);
+});
+
+function updateClock(){
+  const d = new Date();
+  const el = document.getElementById('clockTime');
+  if(el) el.textContent = d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+}
+updateClock();
+setInterval(updateClock, 30000);
+render();
+
+</script>
+</body>
+</html>
